@@ -123,13 +123,14 @@ public final class CurseCombat {
         Curse curse=Curse.of(weapon(source));if(curse==null)return;
         if(curse==Curse.WITHERING)state(p).withering+=damage*400/p.getMaxHealth();
         if(curse==Curse.AFLAME && victim.isAlive() && CalamitasContent.ENABLED){
-            WitchFlames.apply(victim,40);
+            WitchFlames.apply(victim,40,p);
         }
     }
     @SubscribeEvent(priority=EventPriority.LOWEST)
-    public static void nativeHurt(LivingHurtEvent event){event.setAmount(modify(event.getEntity(),event.getSource(),event.getAmount()));}
+    public static void nativeHurt(LivingHurtEvent event){if(!ArkDamage.compatibilityEvent(event))event.setAmount(modify(event.getEntity(),event.getSource(),event.getAmount()));}
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void nativeDamage(LivingDamageEvent event){
+        if(ArkDamage.compatibilityEvent(event))return;
         if(event.getEntity() instanceof WitchCurseEntity actor)event.setAmount(actor.capDamage(event.getAmount()));
         hit(event.getEntity(),event.getSource(),event.getAmount());
         if(event.getEntity() instanceof Player p)event.setAmount(incoming(p,event.getAmount()));

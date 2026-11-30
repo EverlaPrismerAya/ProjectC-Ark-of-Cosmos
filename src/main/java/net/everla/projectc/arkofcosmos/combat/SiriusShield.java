@@ -46,7 +46,9 @@ public final class SiriusShield {
         e.getEntity().getEntityData().set(COOLDOWN,cooldown(e.getOriginal()));
         e.getEntity().getPersistentData().putInt("SiriusCooldown",cooldown(e.getOriginal()));
     }
-    @SubscribeEvent(priority=EventPriority.LOWEST) public static void damage(LivingDamageEvent e) { e.setAmount(absorb(e.getEntity(),e.getAmount())); }
+    @SubscribeEvent(priority=EventPriority.LOWEST) public static void damage(LivingDamageEvent e) {
+        if(!ArkDamage.compatibilityEvent(e))e.setAmount(absorb(e.getEntity(),e.getAmount()));
+    }
     @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent e) {
         if(e.phase!=TickEvent.Phase.END||e.player.level().isClientSide)return;
         var p=e.player;var d=p.getEntityData();

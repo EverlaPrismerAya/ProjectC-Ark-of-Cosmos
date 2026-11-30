@@ -252,9 +252,9 @@ public final class OldOneEntity extends Entity {
         net.everla.projectc.arkofcosmos.combat.InnateEnchantment.combatEnchantments(weapon).forEach((enchantment,level)->enchantment.doPostAttack(p,t,level));
         if(cooldown!=0)hitUntil.put(t.getId(),cooldown);if(kind==Kind.NEBULA||kind==Kind.SOLAR_EXPLOSION||cooldown==0&&(penetrate!=1||explosion))OWNER_IMMUNITY.computeIfAbsent(t,k->new HashMap<>()).put(ownerUuid,now+(kind==Kind.NEBULA?5:kind==Kind.SOLAR_EXPLOSION?4:10));
         if(kind==Kind.SWORD)OldOneEffects.grant(p,OldOneEnvironment.zone(p));
-        else if(beam()){for(var s:new OldOneEffects.Status[]{OldOneEffects.Status.BRIMSTONE,OldOneEffects.Status.GLACIAL,OldOneEffects.Status.PLAGUE,OldOneEffects.Status.HOLY_FIRE})OldOneEffects.apply(t,s,40);}
-        else if(kind==Kind.ORB){var z=OldOneEnvironment.zone(p);OldOneEffects.orb(t,z);OldOneEffects.grant(p,z);derive(p,t,z);}
-        else switch(kind){case ASTRAL_STAR->OldOneEffects.apply(t,OldOneEffects.Status.ASTRAL,40);case CURSED_FLAME->OldOneEffects.apply(t,OldOneEffects.Status.CURSED,140);case ICHOR->OldOneEffects.apply(t,OldOneEffects.Status.ICHOR,200);case FIREBALL->{if(random.nextBoolean())t.setSecondsOnFire(5);}case SOLAR_EXPLOSION->OldOneEffects.apply(t,OldOneEffects.Status.DAYBREAK,100);case STARDUST_CELL->OldOneEffects.apply(t,OldOneEffects.Status.CELLED,300);case TERRARIAN->{friendly=false;ai1=1000;}default->{}}
+        else if(beam()){for(var s:new OldOneEffects.Status[]{OldOneEffects.Status.BRIMSTONE,OldOneEffects.Status.GLACIAL,OldOneEffects.Status.PLAGUE,OldOneEffects.Status.HOLY_FIRE})OldOneEffects.apply(t,s,40,p);}
+        else if(kind==Kind.ORB){var z=OldOneEnvironment.zone(p);OldOneEffects.orb(t,z,p);OldOneEffects.grant(p,z);derive(p,t,z);}
+        else switch(kind){case ASTRAL_STAR->OldOneEffects.apply(t,OldOneEffects.Status.ASTRAL,40,p);case CURSED_FLAME->OldOneEffects.apply(t,OldOneEffects.Status.CURSED,140,p);case ICHOR->OldOneEffects.apply(t,OldOneEffects.Status.ICHOR,200,p);case FIREBALL->{if(random.nextBoolean())t.setSecondsOnFire(5);}case SOLAR_EXPLOSION->OldOneEffects.apply(t,OldOneEffects.Status.DAYBREAK,100,p);case STARDUST_CELL->OldOneEffects.apply(t,OldOneEffects.Status.CELLED,300,p);case TERRARIAN->{friendly=false;ai1=1000;}default->{}}
         if(!explosion&&penetrate>0&&--penetrate==0)finish(true);
     }
     private void derive(Player p,LivingEntity t,OldOneEnvironment.Zone z){

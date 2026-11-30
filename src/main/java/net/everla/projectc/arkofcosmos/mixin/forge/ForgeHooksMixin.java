@@ -19,7 +19,11 @@ abstract class ForgeHooksMixin {
 
     @Inject(method = "onLivingDeath", at = @At("HEAD"), cancellable = true)
     private static void ark$finishDeath(LivingEntity entity, DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+        if (ArkDamage.notifyingDeath(entity)) { cir.setReturnValue(true); return; }
         if (ArkDamage.finishing(entity) && (!ArkDamage.protectedPlayer(entity)
-                || net.everla.projectc.arkofcosmos.antiMobBattle.OrphanObliterator.terminated(entity))) cir.setReturnValue(false);
+                || net.everla.projectc.arkofcosmos.antiMobBattle.OrphanObliterator.terminated(entity))) {
+            ArkDamage.notifyForcedDeath(entity, source);
+            cir.setReturnValue(false);
+        }
     }
 }

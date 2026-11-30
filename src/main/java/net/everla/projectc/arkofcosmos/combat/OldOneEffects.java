@@ -33,7 +33,13 @@ public final class OldOneEffects {
     }
     public static void register(IEventBus bus){Status.values();EFFECTS.register(bus);}
     public static boolean has(LivingEntity e,Status s){return e.hasEffect(s.effect());}
-    public static void apply(LivingEntity e,Status s,int ticks){e.addEffect(new MobEffectInstance(s.effect(),ticks,0,false,false,true));}
+    public static void apply(LivingEntity e,Status s,int ticks){apply(e,s,ticks,null);}
+    public static void apply(LivingEntity e,Status s,int ticks,LivingEntity owner){
+        if(!e.addEffect(new MobEffectInstance(s.effect(),ticks,0,false,false,true),owner))return;
+        var owners=e.getPersistentData().getCompound("OldOneDotOwners");
+        if(owner==null)owners.remove(s.name());else owners.putUUID(s.name(),owner.getUUID());
+        if(owners.isEmpty())e.getPersistentData().remove("OldOneDotOwners");else e.getPersistentData().put("OldOneDotOwners",owners);
+    }
     private static void vanilla(LivingEntity e,MobEffect effect){e.addEffect(new MobEffectInstance(effect,200,0,false,false,true));}
     public static void grant(Player p,OldOneEnvironment.Zone z){
         if(OldOneEnvironment.moons(p)){vanilla(p,MobEffects.DAMAGE_BOOST);vanilla(p,MobEffects.REGENERATION);vanilla(p,MobEffects.SATURATION);}
@@ -54,10 +60,11 @@ public final class OldOneEffects {
             case DEFAULT->apply(p,Status.WARD,200);
         }
     }
-    public static void orb(LivingEntity t,OldOneEnvironment.Zone z){
+    public static void orb(LivingEntity t,OldOneEnvironment.Zone z){orb(t,z,null);}
+    public static void orb(LivingEntity t,OldOneEnvironment.Zone z,LivingEntity owner){
         Status s=switch(z){case ASTRAL->Status.ASTRAL;case JUNGLE->Status.PLAGUE;case SNOW->Status.GLACIAL;case BEACH->Status.DEPTH;
             case DESERT,HOLY->Status.HOLY_FIRE;case MUSHROOM->Status.TEMPORAL;case HELL->Status.BRIMSTONE;case DUNGEON->Status.FROSTBURN;default->null;};
-        if(s!=null)apply(t,s,400);else if(z==OldOneEnvironment.Zone.DEFAULT)t.addEffect(new MobEffectInstance(ArkOfCosmos.ARMOR_CRUNCH.get(),400,0,false,false,true));
+        if(s!=null)apply(t,s,400,owner);else if(z==OldOneEnvironment.Zone.DEFAULT)t.addEffect(new MobEffectInstance(ArkOfCosmos.ARMOR_CRUNCH.get(),400,0,false,false,true));
     }
     public static boolean regenBlocked(LivingEntity e){return has(e,Status.BRIMSTONE)||has(e,Status.PLAGUE)||has(e,Status.HOLY_FIRE)||has(e,Status.ASTRAL)||has(e,Status.FROSTBURN)||has(e,Status.DAYBREAK)||has(e,Status.CELLED);}
     private static final TagKey<EntityType<?>> FREEZE_IMMUNE=TagKey.create(Registries.ENTITY_TYPE,ResourceLocation.fromNamespaceAndPath(ArkOfCosmos.MOD_ID,"old_one_freeze_immune"));
@@ -66,6 +73,12 @@ public final class OldOneEffects {
             ||e instanceof net.everla.projectc.arkofcosmos.entity.MahouTsukaiEntity;}
     private static final Map<LivingEntity,Vec3> FROZEN=new WeakHashMap<>();
     private static final ThreadLocal<Boolean> REFLECTING=ThreadLocal.withInitial(()->false);
+    private static final Map<Status,Float> LIFE_LOSS=Map.of(Status.BRIMSTONE,4f,Status.PLAGUE,10f,Status.HOLY_FIRE,5f,
+            Status.ASTRAL,7.5f,Status.FROSTBURN,1.6f,Status.DAYBREAK,20f);
+    private static UUID dotOwner(LivingEntity entity,Status status){
+        var owners=entity.getPersistentData().getCompound("OldOneDotOwners");
+        return owners.hasUUID(status.name())?owners.getUUID(status.name()):null;
+    }
     @SubscribeEvent public static void effect(MobEffectEvent.Applicable e){if(e.getEffectInstance().getEffect()==MobEffects.LEVITATION&&has(e.getEntity(),Status.GRAVITY))e.setResult(Event.Result.DENY);}
     @SubscribeEvent public static void falling(LivingFallEvent e){if(has(e.getEntity(),Status.GRAVITY)&&e.getEntity().hasEffect(MobEffects.SLOW_FALLING))e.setCanceled(true);}
     @SubscribeEvent public static void damage(LivingAttackEvent e){if(has(e.getEntity(),Status.WARMTH)&&e.getSource().is(net.minecraft.world.damagesource.DamageTypes.FREEZE))e.setCanceled(true);}
@@ -86,21 +99,32 @@ public final class OldOneEffects {
         if(has(e,Status.GRAVITY))e.removeEffect(MobEffects.LEVITATION);
         if(has(e,Status.TEMPORAL)&&!movementImmune(e,false))for(int i=0;i<3;i++)e.setDeltaMovement(e.getDeltaMovement().scale(.5));
         if(has(e,Status.GLACIAL)&&!movementImmune(e,true)){FROZEN.putIfAbsent(e,e.position());e.setDeltaMovement(Vec3.ZERO);}else FROZEN.remove(e);
+        var owners=e.getPersistentData().getCompound("OldOneDotOwners");
+        for(Status status:Status.values())if(!has(e,status))owners.remove(status.name());
+        if(owners.isEmpty())e.getPersistentData().remove("OldOneDotOwners");
         if(e.tickCount%20!=0)return;
         if(has(e,Status.WARD))e.heal(.6f);
         // Old One life-loss statuses share Ark authority and all tag fallbacks.
-        float loss=0;
-        if(has(e,Status.BRIMSTONE))loss+=4;if(has(e,Status.PLAGUE))loss+=10;if(has(e,Status.HOLY_FIRE))loss+=5;
-        if(has(e,Status.ASTRAL))loss+=7.5f;if(has(e,Status.FROSTBURN))loss+=1.6f;
-        if(has(e,Status.DAYBREAK))loss+=20;
+        Map<UUID,Float> losses=new LinkedHashMap<>();
+        for(Status status:Status.values()){
+            Float damage=LIFE_LOSS.get(status);
+            if(damage!=null&&has(e,status))losses.merge(dotOwner(e,status),damage,Float::sum);
+        }
         // The weapon overrides Stardust Cell penetrate to 1. Its death leaves no attached cells,
         // so NPC.UpdateLifeRegen's celled multiplier is zero; it still cancels positive regen.
-        if(loss>0)dot(e,e.damageSources().magic(),loss);
-        if(has(e,Status.CURSED))dot(e,e.damageSources().magic(),2);
-        if(has(e,Status.DEPTH))dot(e,e.damageSources().drown(),5);
-        if(has(e,Status.INFERNO))for(var target:e.level().getEntitiesOfClass(LivingEntity.class,e.getBoundingBox().inflate(12.5),t->t.distanceToSqr(e)<=12.5*12.5&&e instanceof Player p&&ArkCombat.enemy(p,t))){target.setSecondsOnFire(2);dot(target,e.damageSources().inFire(),1);}
+        losses.forEach((owner,damage)->dot(e,e.damageSources().magic(),damage,owner));
+        if(has(e,Status.CURSED))dot(e,e.damageSources().magic(),2,dotOwner(e,Status.CURSED));
+        if(has(e,Status.DEPTH))dot(e,e.damageSources().drown(),5,dotOwner(e,Status.DEPTH));
+        if(has(e,Status.INFERNO))for(var target:e.level().getEntitiesOfClass(LivingEntity.class,e.getBoundingBox().inflate(12.5),t->t.distanceToSqr(e)<=12.5*12.5&&e instanceof Player p&&ArkCombat.enemy(p,t))){target.setSecondsOnFire(2);dot(target,e.damageSources().inFire(),1,e.getUUID());}
     }
-    private static void dot(LivingEntity e,net.minecraft.world.damagesource.DamageSource source,float amount){hurt(e,source,amount);}
+    private static void dot(LivingEntity e,net.minecraft.world.damagesource.DamageSource source,float amount,UUID ownerId){
+        var owner=WeaponUser.resolve(e.level(),ownerId);
+        if(owner==null&&ownerId!=null&&e.level() instanceof net.minecraft.server.level.ServerLevel server)
+            owner=server.getServer().getPlayerList().getPlayer(ownerId);
+        if(owner!=null)source=new net.minecraft.world.damagesource.DamageSource(source.typeHolder(),owner,owner);
+        hurt(e,source,amount);
+    }
+    @SubscribeEvent public static void death(LivingDeathEvent event){event.getEntity().getPersistentData().remove("OldOneDotOwners");}
     /** All Old One hits and effects deal 10% damage to Calamitas and her summons. */
     public static boolean hurt(LivingEntity target,net.minecraft.world.damagesource.DamageSource source,float amount){
         if(target instanceof net.everla.projectc.arkofcosmos.entity.SupremeCalamitasEntity

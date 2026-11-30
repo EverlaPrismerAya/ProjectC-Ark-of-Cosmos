@@ -22,7 +22,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=ArkOfCosmos.MOD_ID)
 public final class WitchFlames {
     private WitchFlames() {}
-    private static final class State { long flames,hex,strongHex; java.util.UUID hexOwner; }
+    private static final class State { long flames,hex,strongHex; java.util.UUID flameOwner,hexOwner; }
     private static final Map<LivingEntity,State> STATES=new WeakHashMap<>();
     private static boolean showingFlames;
     private static final ThreadLocal<LivingEntity> DOT_HIT=new ThreadLocal<>();
@@ -49,6 +49,11 @@ public final class WitchFlames {
         showingFlames=true;
         try{entity.addEffect(new MobEffectInstance(CalamitasContent.VULNERABILITY_HEX.get(),remaining(entity),0,false,false,true));}
         finally{showingFlames=false;}
+    }
+    public static void apply(LivingEntity entity,int ticks,LivingEntity owner){
+        apply(entity,ticks);
+        State state=STATES.get(entity);
+        if(state!=null&&state.flames>entity.level().getGameTime())state.flameOwner=owner.getUUID();
     }
     private static boolean protectedPlayer(LivingEntity e){return e instanceof Player p && (p.isCreative()||p.isSpectator());}
     @SubscribeEvent public static void potion(MobEffectEvent.Added event){
@@ -87,9 +92,13 @@ public final class WitchFlames {
             float damage=Math.max(flameDamage,hexDamage);
             if(damage>0){
                 var source=entity.damageSources().magic();
-                if(hexDamage>=flameDamage && s.hexOwner!=null && entity.level() instanceof net.minecraft.server.level.ServerLevel server
-                    && server.getEntity(s.hexOwner) instanceof LivingEntity owner)
-                    source=new net.minecraft.world.damagesource.DamageSource(source.typeHolder(),owner,owner);
+                var ownerId=hexDamage>=flameDamage?s.hexOwner:s.flameOwner;
+                if(ownerId!=null) {
+                    var owner=net.everla.projectc.arkofcosmos.combat.WeaponUser.resolve(entity.level(),ownerId);
+                    if(owner==null&&entity.level() instanceof net.minecraft.server.level.ServerLevel server)
+                        owner=server.getServer().getPlayerList().getPlayer(ownerId);
+                    if(owner!=null)source=new net.minecraft.world.damagesource.DamageSource(source.typeHolder(),owner,owner);
+                }
                 if(source.getEntity() instanceof net.everla.projectc.arkofcosmos.entity.MahouTsukaiEntity){
                     LivingEntity previous=DOT_HIT.get();DOT_HIT.set(entity);
                     try{net.everla.projectc.arkofcosmos.combat.WeaponDamage.hurt(entity,source,damage);}

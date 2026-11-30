@@ -210,6 +210,13 @@ repositories {
 }
 
 dependencies {
+    // Local development runtime only; disable with -PdevIceAndFire=false for absence checks.
+    if (findProperty('devIceAndFire') != 'false') {
+        runtimeOnly fg.deobf('local:IceAndFireCE:1.2.5-1.20.1-forge')
+        runtimeOnly fg.deobf('local:uranus:2.2.6-bugfix.2-1.20.1-forge')
+        runtimeOnly fg.deobf('local:jupiter:2.3.7-1.20.1-forge')
+        runtimeOnly fg.deobf('local:architectury:9.2.14-forge')
+    }
     runtimeOnly fg.deobf('maven.modrinth:mob-battle-mod:JnhxJb0O') // 1.20.1-2.5.3-forge; development runtime only.
     runtimeOnly fg.deobf('maven.modrinth:spark:4FXHDE9F') // Forge 1.20.1 profiling; development runtime only.
     runtimeOnly fg.deobf('maven.modrinth:relicera:uUTChve3') // 1.2.5; combat Mixin compatibility coverage.

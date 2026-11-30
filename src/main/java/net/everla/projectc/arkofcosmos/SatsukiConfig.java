@@ -15,7 +15,7 @@ public final class SatsukiConfig {
         number(b,"health",6666,1,1e9,"Maximum health; live changes preserve the current health ratio");
         number(b,"hurt_limit",0,0,1e9,"Maximum incoming damage per hit; zero disables this optional cap");
         number(b,"permanent_damage_reduction",0,0,100,"Additional permanent damage reduction in percent; zero preserves the default Calamitas policy");
-        flag(b,"dynamic_damage_reduction",true,"Enable the existing Supreme Calamitas dynamic damage reduction");
+        flag(b,"dynamic_damage_reduction",true,"Limit final health loss to 1/60 maximum health per rolling second and prevent lethal combat damage for 60 seconds");
         number(b,"invulnerable_time",10,0,32767,"Non-player damage cooldown in ticks; player-owned damage retains its normal rules");
         number(b,"hellfire_damage_amount",.0444,0,100,"Hellfire damage as a fraction of the victim's maximum health");
         number(b,"hellcloud_damage_amount",.001,0,100,"Hellcloud damage as a fraction of the victim's maximum health, before its native flat addition");

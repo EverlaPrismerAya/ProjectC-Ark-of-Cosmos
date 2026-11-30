@@ -160,6 +160,7 @@ public class RageSystemHandler {
 
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public static void damaged(net.minecraftforge.event.entity.living.LivingDamageEvent event) {
+        if(net.everla.projectc.arkofcosmos.combat.ArkDamage.compatibilityEvent(event))return;
         recordDamage(event.getEntity(),event.getSource(),event.getAmount());
     }
 

@@ -145,12 +145,19 @@ public final class MahouInfernumSummonEntity extends Monster {
     private void fire(MahouInfernumAI ai,MahouInfernumAttackEntity.Kind type,Vec3 at,Vec3 v,int life,float damage,double r){MahouInfernumAttackEntity.spawn(ai.boss,type,at,v,kind==Kind.BOMBER||kind==Kind.SEEKER||kind==Kind.WORM?plane:ai.plane,life,damage,r,tail);}
     private void radial(MahouInfernumAI ai,int n,double speed,MahouInfernumAttackEntity.Kind type){for(int i=0;i<n;i++)fire(ai,type,position(),ai.rotate(ai.plane,i*Math.PI*2/n).scale(speed/ai.pixels()),300,14,0);}
     private void bomber(MahouInfernumAI ai){
+        Vec3 previousVelocity=velocity;
         if(age<45)velocity=velocity.lerp(new Vec3(0,5/ai.pixels(),0),.06);
         else if(age<90)velocity=velocity.subtract(velocity.length()>0?velocity.normalize().scale(Math.min(velocity.length(),.4/ai.pixels())):Vec3.ZERO).scale(.95);
-        else velocity=velocity.scale(31/32d).add(ai.unit(target(ai).subtract(position())).scale(26.5/(32*ai.pixels())));
+        else {
+            Vec3 toward=ai.unit(target(ai).subtract(position()));
+            double speed=velocity.length()+(18.55/ai.pixels()-velocity.length())/32;
+            velocity=(velocity.lengthSqr()<1e-12?toward:ai.turnTowards(velocity,toward,Math.toRadians(1)).normalize()).scale(speed);
+        }
         for(UUID id:CalamitasBattleData.get((ServerLevel)level()).members(owner,false))
             if(((ServerLevel)level()).getEntity(id) instanceof MahouInfernumSummonEntity other&&other!=this&&other.kind==Kind.BOMBER&&position().distanceTo(other.position())<60/ai.pixels())
                 velocity=velocity.add(ai.unit(position().subtract(other.position())).scale(.08/ai.pixels()));
+        if(age>=90&&previousVelocity.lengthSqr()>1e-12)
+            velocity=ai.turnTowards(previousVelocity,velocity,Math.toRadians(1)).normalize().scale(Math.min(velocity.length(),18.55/ai.pixels()));
         if(age>=420){
             fire(ai,EXPLOSION,position(),Vec3.ZERO,48,0,26/ai.pixels());
             retire();
@@ -244,10 +251,11 @@ public final class MahouInfernumSummonEntity extends Monster {
         double side=leader?-1:1,ratio=first.getHealth()/first.getMaxHealth();
         if(state==0){steer(ai,target(ai).add(ai.plane.scale(side*720/ai.pixels())),30,.925);if(timer>=75&&leader){state=1;timer=0;}}
         else if(state==1){
-            int charge=(ratio<.5?38:48),duration=ratio<.25?40:50;int wrap=timer%(charge+duration);double speed=ai.rage()?100:ratio<.25?61:55;
+            // Six 60 Hz source frames add 100 ms before every charge, including its warning.
+            int charge=(ratio<.5?38:48)+6,duration=ratio<.25?40:50,launch=duration+6;int wrap=timer%(charge+duration);double speed=ai.rage()?100:ratio<.25?61:55;
             Vec3 at=target(ai).add(ai.plane.scale(-side*600/ai.pixels()));
-            if(wrap==1){setPos(at);velocity=Vec3.ZERO;ai.warning(position(),target(ai).subtract(position()),duration-1).followSummon(getUUID());}
-            if(wrap==duration){velocity=ai.unit(target(ai).subtract(position())).scale(speed/ai.pixels());radial(ai,ai.rage()?60:11,10,LOST_SOUL);}
+            if(wrap==1){setPos(at);velocity=Vec3.ZERO;ai.warning(position(),target(ai).subtract(position()),launch-1).followSummon(getUUID());}
+            if(wrap==launch){velocity=ai.unit(target(ai).subtract(position())).scale(speed/ai.pixels());radial(ai,ai.rage()?60:11,10,LOST_SOUL);}
             if(wrap<charge){if(wrap<charge-8)fastHover(ai,at);else velocity=velocity.scale(.8);}
             if(timer>=(charge+duration)*3+1&&leader){state=2;timer=0;counter=0;}
         }else if(state==2){int wrap=timer%300;

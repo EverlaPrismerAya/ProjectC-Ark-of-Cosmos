@@ -16,6 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class LivingEntityMixin {
     @Inject(method={"die","m_6667_"},at=@At("HEAD"),cancellable=true)
     private void ark$calamitasDeath(DamageSource source,CallbackInfo ci){
+        if(ArkDamage.notifyingDeath((LivingEntity)(Object)this)) { ci.cancel(); return; }
+        if((Object)this instanceof net.everla.projectc.arkofcosmos.entity.FourthCalamityEntity fourth&&fourth.protectingDefeat())ci.cancel();
         if((Object)this instanceof net.everla.projectc.arkofcosmos.entity.SupremeCalamitasEntity boss&&boss.protectingCombat())ci.cancel();
     }
     @Inject(method={"onSyncedDataUpdated","m_7350_"},at=@At("HEAD"))

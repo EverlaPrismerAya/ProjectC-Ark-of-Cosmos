@@ -27,6 +27,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.everla.projectc.arkofcosmos.ArkOfCosmos;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 
 /** A synchronized health authority shared by every living target hit by the Ark. */
 public final class ArkDamage {
@@ -42,6 +47,16 @@ public final class ArkDamage {
     private static final MethodHandle BASE_LOOT = method(LivingEntity.class, "m_6668_", DamageSource.class, true);
     private static final MethodHandle NORMAL_LOOT = method(LivingEntity.class, "m_6668_", DamageSource.class, false);
     private static final ThreadLocal<LivingEntity> FINISHING = new ThreadLocal<>();
+    private record Context(LivingEntity target, Context previous) {
+        boolean contains(LivingEntity entity) {
+            for (Context context = this; context != null; context = context.previous)
+                if (context.target == entity) return true;
+            return false;
+        }
+    }
+    private static final ThreadLocal<Context> HITS = new ThreadLocal<>();
+    private static final ThreadLocal<Context> DEATH_EVENTS = new ThreadLocal<>();
+    private static final ThreadLocal<LivingEvent> COMPATIBILITY_EVENT = new ThreadLocal<>();
     private static final java.util.Map<LivingEntity,Long> NEXT_INTERVAL_HIT = new java.util.WeakHashMap<>();
     private static final TagKey<EntityType<?>> IGNORE_DEATH_REMOVE = TagKey.create(Registries.ENTITY_TYPE,
             new ResourceLocation(ArkOfCosmos.MOD_ID, "ignore_death_remove"));
@@ -91,6 +106,10 @@ public final class ArkDamage {
 
     public static int alive(Object object) {
         float value = health(object);
+        // Dragons deliberately keep their zero-health, harvestable model alive.
+        // Let their override run, while getHealth/isDeadOrDying still drive tickDeath.
+        if (value == 0 && object instanceof LivingEntity target && harvestableDragon(target)
+                && !net.everla.projectc.arkofcosmos.antiMobBattle.OrphanObliterator.terminated(object)) return -1;
         return value < 0 ? -1 : value > 0 && !((Entity)object).isRemoved() ? 1 : 0;
     }
 
@@ -117,6 +136,28 @@ public final class ArkDamage {
     }
 
     public static boolean finishing(Object object) { return FINISHING.get() == object; }
+
+    /** Only the exact synthetic event skips our manual bookkeeping; nested native hits do not. */
+    public static boolean compatibilityEvent(LivingEvent event) { return COMPATIBILITY_EVENT.get() == event; }
+
+    public static boolean notifyingDeath(LivingEntity target) {
+        Context context = DEATH_EVENTS.get();
+        return context != null && context.contains(target);
+    }
+
+    /** Notify ordinary kill listeners even though they cannot cancel an Ark execution. */
+    public static void notifyForcedDeath(LivingEntity target, DamageSource source) {
+        // Administrator erasure retains its previous event-free, non-player-kill semantics.
+        if (net.everla.projectc.arkofcosmos.antiMobBattle.OrphanObliterator.terminated(target)
+                || ((net.everla.projectc.arkofcosmos.antiMobBattle.mixin.LivingDeathAccess)target).antiMobBattle$dead()) return;
+        Context previous = DEATH_EVENTS.get();
+        DEATH_EVENTS.set(new Context(target, previous));
+        try { MinecraftForge.EVENT_BUS.post(new LivingDeathEvent(target, source)); }
+        finally {
+            if (previous == null) DEATH_EVENTS.remove();
+            else DEATH_EVENTS.set(previous);
+        }
+    }
 
     /** Administrator erasure uses the existing death context without damage/tag/creative gates. */
     public static void finishObliteration(LivingEntity target) {
@@ -166,6 +207,25 @@ public final class ArkDamage {
 
     private static boolean seagull(LivingEntity target) {
         return SEAGULL.equals(net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(target.getType()));
+    }
+
+    private static boolean harvestableDragon(LivingEntity target) {
+        ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(target.getType());
+        return id != null && id.getNamespace().equals("iceandfire")
+                && (id.getPath().equals("fire_dragon") || id.getPath().equals("ice_dragon") || id.getPath().equals("lightning_dragon"));
+    }
+
+    private static float compatibilityDamage(LivingEvent event, float before) {
+        LivingEvent previous = COMPATIBILITY_EVENT.get();
+        COMPATIBILITY_EVENT.set(event);
+        try {
+            boolean cancelled = MinecraftForge.EVENT_BUS.post(event);
+            float amount = event instanceof LivingHurtEvent hurt ? hurt.getAmount() : ((LivingDamageEvent)event).getAmount();
+            return !cancelled && Float.isFinite(amount) && amount > 0 ? amount : before;
+        } finally {
+            if (previous == null) COMPATIBILITY_EVENT.remove();
+            else COMPATIBILITY_EVENT.set(previous);
+        }
     }
 
 
@@ -255,7 +315,8 @@ public final class ArkDamage {
 
     static boolean validHit(LivingEntity target, float amount) {
         return !target.level().isClientSide && !protectedPlayer(target) && !target.isRemoved()
-                && Float.isFinite(amount) && amount > 0 && target.isAlive();
+                && Float.isFinite(amount) && amount > 0 && target.isAlive()
+                && health(target) != 0 && !notifyingDeath(target);
     }
 
     static boolean nativeTarget(LivingEntity target) { return ordinaryTarget(target); }
@@ -264,15 +325,26 @@ public final class ArkDamage {
         if (!validHit(target, amount)) return false;
         if (ordinaryTarget(target)) return WeaponDamage.handling(target,source)
                 ? target.hurt(source,amount) : WeaponDamage.hurt(target, source, amount);
-        amount = net.everla.projectc.arkofcosmos.enchant.CurseCombat.modify(target,source,amount);
-        amount = net.everla.projectc.arkofcosmos.calamity.CalamitasHexEffect.outgoing(source, amount);
-        // The authority bypasses LivingHurtEvent; its native fallback still receives this bonus there.
-        if(unmitigated&&source.getEntity() instanceof LivingEntity attacker&&OldOneEffects.has(attacker,OldOneEffects.Status.WRATH))amount*=1.1f;
-        return applyDamage(target, source, unmitigated ? amount : reducedDamage(target, amount, true), false);
+        Context previous = HITS.get();
+        if (previous != null && previous.contains(target)) return false;
+        HITS.set(new Context(target, previous));
+        try {
+            amount = net.everla.projectc.arkofcosmos.enchant.CurseCombat.modify(target,source,amount);
+            amount = net.everla.projectc.arkofcosmos.calamity.CalamitasHexEffect.outgoing(source, amount);
+            if (!Float.isFinite(amount) || amount <= 0) return false;
+            amount = compatibilityDamage(new LivingHurtEvent(target, source, amount), amount);
+            if (!unmitigated) amount = reducedDamage(target, amount, true);
+            amount = compatibilityDamage(new LivingDamageEvent(target, source, amount), amount);
+            return applyDamage(target, source, amount, false);
+        } finally {
+            if (previous == null) HITS.remove();
+            else HITS.set(previous);
+        }
     }
 
     /** Shared health bookkeeping only; callers supply already-mitigated damage and death policy. */
     static boolean applyDamage(LivingEntity target, DamageSource source, float amount, boolean bossDamage) {
+        if (!Float.isFinite(amount) || amount <= 0) return false;
         float before = target.getHealth();
         if (!Float.isFinite(before) || before <= 0) return false;
         if (target instanceof net.minecraft.world.entity.boss.wither.WitherBoss && CalamityVariants.variant(target)) amount *= .75f;

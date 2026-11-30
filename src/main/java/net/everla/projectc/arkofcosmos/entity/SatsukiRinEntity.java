@@ -6,7 +6,6 @@ import net.everla.projectc.arkofcosmos.antiMobBattle.BossRetreat;
 import com.Polarice3.Goety.common.entities.boss.Apostle;
 import net.everla.projectc.arkofcosmos.SatsukiContent;
 import net.everla.projectc.arkofcosmos.SatsukiConfig;
-import net.everla.projectc.arkofcosmos.calamity.SupremeCalamitasDynamicReduction;
 import net.everla.projectc.arkofcosmos.combat.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -35,7 +34,7 @@ public final class SatsukiRinEntity extends Apostle implements SatsukiBoss,Apoll
         }
         SatsukiDeathParticles.run(()->super.tickDeath());
     }
-    private final SupremeCalamitasDynamicReduction dynamicReduction=new SupremeCalamitasDynamicReduction();
+    private final BossDamageBudget damageBudget=new BossDamageBudget();
     private boolean vitalityReady,commandRemoval;
     private float vitality;
     private int damageDepth,syncDepth;
@@ -158,7 +157,8 @@ public final class SatsukiRinEntity extends Apostle implements SatsukiBoss,Apoll
         if(redirectHealthWrite(health)||blocksHealthWrite(health))return;
         if(damageDepth>0&&syncDepth==0&&health<vitality){
             double loss=Math.max(0,vitality-Math.max(health,isSecondPhase()?0:getMaxHealth()/2));
-            health=vitality-(float)(SatsukiConfig.value("dynamic_damage_reduction")!=0?dynamicReduction.apply(level().getGameTime(),loss):loss);
+            health=vitality-(float)loss;
+            if(SatsukiConfig.value("dynamic_damage_reduction")!=0)health=damageBudget.limit(level().getGameTime(),vitality,health,getMaxHealth());
         }
         vitality=net.minecraft.util.Mth.clamp(health,0,getMaxHealth());syncVitality();
     }
@@ -226,10 +226,11 @@ public final class SatsukiRinEntity extends Apostle implements SatsukiBoss,Apoll
         if(!level().isClientSide&&!defeatAwarded&&!commandRemoval){defeatAwarded=true;for(var player:java.util.List.copyOf(bossInfo.getPlayers()))HiddenAdvancements.award(player,"fantasy_shattered");}
         super.die(source);
     }
-    @Override public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag){super.addAdditionalSaveData(tag);tag.putFloat("SatsukiVitality",getHealth());tag.putInt("FumoIntro",domainIntro());}
+    @Override public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag){super.addAdditionalSaveData(tag);tag.putFloat("SatsukiVitality",getHealth());tag.putInt("FumoIntro",domainIntro());tag.put("CombatDamageBudget",damageBudget.save(level().getGameTime()));}
     @Override public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag){
         vitalityReady=false;try{super.readAdditionalSaveData(tag);vitality=tag.contains("SatsukiVitality")?tag.getFloat("SatsukiVitality"):entityData.get(DATA_HEALTH_ID);}
         finally{vitalityReady=true;}
+        damageBudget.load(level().getGameTime(),tag.getCompound("CombatDamageBudget"));
         vitality=Float.isFinite(vitality)?net.minecraft.util.Mth.clamp(vitality,0,getMaxHealth()):getMaxHealth();syncVitality();
         entityData.set(INTRO,net.minecraft.util.Mth.clamp(tag.getInt("FumoIntro"),0,INTRO_TICKS));
     }

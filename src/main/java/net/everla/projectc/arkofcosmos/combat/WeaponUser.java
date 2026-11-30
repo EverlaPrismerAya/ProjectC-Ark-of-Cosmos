@@ -45,7 +45,7 @@ public final class WeaponUser {
         return owner.getBoundingBox().getCenter().add(owner.getLookAngle().scale(20));
     }
     public static boolean targetable(LivingEntity target) {
-        return target != null && !target.isInvulnerable()
+        return target != null && target.getHealth() > 0 && !target.isInvulnerable()
                 && (!(target instanceof net.everla.projectc.arkofcosmos.entity.SupremeCalamitasEntity boss)
                     || !boss.phaseInvulnerable());
     }

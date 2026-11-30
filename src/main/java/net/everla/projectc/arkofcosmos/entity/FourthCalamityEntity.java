@@ -39,9 +39,12 @@ public final class FourthCalamityEntity extends Monster {
     private Defense defense;
     private long nonPlayerInvulnerableUntil;
     private DamageSource defeatSource;
+    private java.util.UUID defeatPlayer;
     private boolean annihilationEmberDropped;
-    private boolean finishingDefeat,nativeDeath;
+    private boolean finishingDefeat;
     private int healthWriteDepth;
+    public static final int MIN_COMBAT_TICKS=net.everla.projectc.arkofcosmos.combat.BossDamageBudget.MIN_COMBAT_TICKS;
+    private final net.everla.projectc.arkofcosmos.combat.BossDamageBudget damageBudget=new net.everla.projectc.arkofcosmos.combat.BossDamageBudget();
 
     public void attackDialogue() {
         if(level().isClientSide||defeated())return;
@@ -134,7 +137,6 @@ public final class FourthCalamityEntity extends Monster {
         // Event callbacks must not apply damage before cancellation, i-frames or totem checks.
         if(defense!=null&&health<getHealth())return;
         super.setHealth(health);
-        if(health>0)nativeDeath=false;
     }
     /** Only terminal external writes are redirected; ordinary damage still owns its original rules. */
     public boolean protectDeathHealthWrite(float health) {
@@ -155,8 +157,8 @@ public final class FourthCalamityEntity extends Monster {
     public void commitDamageHealth(DamageSource source,float health) {
         if(defeated())return;
         if(defense!=null&&health<getHealth())health=getHealth()-Math.min(getHealth()-health,defense.limit);
-        if(phase()==3&&health<=0){beginDefeat(source);return;}
-        nativeDeath=health<=0;
+        if(health<getHealth())health=damageBudget.limit(level().getGameTime(),getHealth(),health,getMaxHealth());
+        if(health<=0){beginDefeat(source);return;}
         writeHealth(health);
     }
     public boolean defeated() { return entityData.hasItem(DEFEAT_TICKS)&&entityData.get(DEFEAT_TICKS)>=0; }
@@ -173,9 +175,11 @@ public final class FourthCalamityEntity extends Monster {
     }
     private void beginDefeat(DamageSource source,boolean announce) {
         if(defeated())return;
-        nativeDeath=false;writeHealth(1);defeatSource=source;entityData.set(DEFEAT_TICKS,0);
-        // Mark death as already handled so external death adapters cannot repeat native loot/packets.
-        dead=true;deathTime=0;
+        writeHealth(1);defeatSource=source;entityData.set(DEFEAT_TICKS,0);
+        var killer=source.getEntity() instanceof net.minecraft.world.entity.player.Player player?player:getKillCredit();
+        if(killer instanceof net.minecraft.world.entity.player.Player player)defeatPlayer=player.getUUID();
+        // The defeat state gates combat/death callbacks; cleanup mods must see a living entity.
+        dead=false;deathTime=0;
         // Keep vanilla travel/gravity active; customServerAiStep gates all combat while defeated.
         clearCombat();setTarget(null);setNoAi(false);stopRiding();removeAllEffects();
         setXxa(0);setYya(0);setZza(0);getMoveControl().setWantedPosition(getX(),getY(),getZ(),0);
@@ -270,8 +274,8 @@ public final class FourthCalamityEntity extends Monster {
     }
     @Override protected void customServerAiStep() { if(isAlive()&&!defeated())combat.tick(); }
     @Override public void tick() {
-        if(!level().isClientSide&&!nativeDeath&&!defeated()&&getHealth()<=0)beginDefeat(deathSource());
-        if(!level().isClientSide&&protectingDefeat()) { writeHealth(1);dead=true;deathTime=0; }
+        if(!level().isClientSide&&!defeated()&&getHealth()<=0)beginDefeat(deathSource());
+        if(!level().isClientSide&&protectingDefeat()) { writeHealth(1);dead=false;deathTime=0; }
         super.tick();
         if(!level().isClientSide) {
             if(defeated()) {
@@ -281,7 +285,8 @@ public final class FourthCalamityEntity extends Monster {
                     dropAnnihilationEmbers();
                     finishingDefeat=true;
                     try {
-                        dead=false;writeHealth(0);super.die(defeatSource!=null?defeatSource:damageSources().generic());
+                        DamageSource source=finalDefeatSource();
+                        dead=false;writeHealth(0);super.die(source);
                         remove(RemovalReason.KILLED);
                     } finally { finishingDefeat=false; }
                 }
@@ -330,9 +335,20 @@ public final class FourthCalamityEntity extends Monster {
             if(mahou){invulnerableTime=Math.max(previousCooldown,invulnerableTime);setAbsorptionAmount(previousAbsorption);}
         }
     }
+    private DamageSource finalDefeatSource() {
+        DamageSource source=defeatSource!=null?defeatSource:damageSources().generic();
+        if(defeatPlayer!=null&&level() instanceof ServerLevel server) {
+            var player=server.getServer().getPlayerList().getPlayer(defeatPlayer);
+            if(player!=null) {
+                setLastHurtByPlayer(player);lastHurtByPlayerTime=100;setLastHurtByMob(player);
+                return new DamageSource(source.typeHolder(),source.getDirectEntity()==source.getEntity()?player:source.getDirectEntity(),player,source.getSourcePosition());
+            }
+        }
+        return source;
+    }
     @Override public void die(DamageSource source) {
         if(defeated())return;
-        if(!level().isClientSide&&!nativeDeath&&!finishingDefeat) { beginDefeat(source);return; }
+        if(!level().isClientSide&&!finishingDefeat) { beginDefeat(source);return; }
         super.die(source);clearCombat();
         if(!level().isClientSide&&dead&&source.getEntity() instanceof MahouTsukaiEntity mahou)mahou.discard();
         if (!level().isClientSide) {
@@ -368,19 +384,31 @@ public final class FourthCalamityEntity extends Monster {
     }
     /** Destructive lifecycle calls must wait for this entity's own final death commit. */
     public boolean protectRemoval(RemovalReason reason) {
-        if(level().isClientSide||isRemoved()||finishingDefeat||nativeDeath||!reason.shouldDestroy())return false;
+        if(level().isClientSide||isRemoved()||finishingDefeat||!reason.shouldDestroy())return false;
         if(!defeated())beginDefeat(deathSource());
         return true;
     }
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("NonPlayerInvulnerabilityTicks",(int)Math.max(0,nonPlayerInvulnerableUntil-level().getGameTime()));
         super.addAdditionalSaveData(tag);if(defeated())tag.putInt("FourthDefeatTicks",defeatTicks());
+        if(defeatPlayer!=null)tag.putUUID("FourthDefeatPlayer",defeatPlayer);
+        if(defeatSource!=null)defeatSource.typeHolder().unwrapKey().ifPresent(key->tag.putString("FourthDefeatDamageType",key.location().toString()));
+        tag.put("CombatDamageBudget",damageBudget.save(level().getGameTime()));
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);clearStatusEffects();setGliding(false);combat.stop();
         nonPlayerInvulnerableUntil=level().getGameTime()+Mth.clamp(tag.getInt("NonPlayerInvulnerabilityTicks"),0,10);
+        damageBudget.load(level().getGameTime(),tag.getCompound("CombatDamageBudget"));
         if(tag.contains("FourthDefeatTicks")) {
-            beginDefeat(damageSources().generic(),false);
+            DamageSource source=damageSources().generic();
+            var id=net.minecraft.resources.ResourceLocation.tryParse(tag.getString("FourthDefeatDamageType"));
+            if(id!=null) {
+                var key=net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,id);
+                var holder=level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolder(key);
+                if(holder.isPresent())source=new DamageSource(holder.get());
+            }
+            beginDefeat(source,false);
+            defeatPlayer=tag.hasUUID("FourthDefeatPlayer")?tag.getUUID("FourthDefeatPlayer"):null;
             entityData.set(DEFEAT_TICKS,Mth.clamp(tag.getInt("FourthDefeatTicks"),0,DEFEAT_DURATION-1));
         }
     }

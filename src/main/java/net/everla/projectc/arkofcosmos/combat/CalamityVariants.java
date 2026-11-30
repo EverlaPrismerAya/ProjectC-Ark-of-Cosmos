@@ -54,6 +54,7 @@ public final class CalamityVariants {
             level.sendParticles(new DustParticleOptions(new Vector3f(1,.05f,.05f),1),entity.getX(),entity.getY()+1,entity.getZ(),3,.3,.6,.3,0);
     }
     @SubscribeEvent public static void hurt(LivingHurtEvent event) {
+        if(ArkDamage.compatibilityEvent(event))return;
         if(event.getEntity() instanceof WitherBoss&&variant(event.getEntity()))event.setAmount(event.getAmount()*.75f);
     }
     @SubscribeEvent public static void damage(LivingDamageEvent event) {

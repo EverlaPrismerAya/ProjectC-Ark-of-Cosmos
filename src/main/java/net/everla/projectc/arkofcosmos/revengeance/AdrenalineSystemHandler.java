@@ -54,6 +54,7 @@ public class AdrenalineSystemHandler {
 
     @SubscribeEvent
     public static void onPlayerHurt(LivingHurtEvent event) {
+        if (net.everla.projectc.arkofcosmos.combat.ArkDamage.compatibilityEvent(event)) return;
         if (!event.getEntity().level().isClientSide() && event.getAmount() > 0 && event.getEntity() instanceof Player player) {
             handleAdrenalineLossOnHurt(player, event.getAmount());
         }

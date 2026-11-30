@@ -88,6 +88,7 @@ public final class ProcedureSwordItem extends SwordItem {
 
     @net.minecraftforge.eventbus.api.SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public static void hurt(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
+        if (net.everla.projectc.arkofcosmos.combat.ArkDamage.compatibilityEvent(event)) return;
         event.setAmount(guardDamage(event.getEntity(), event.getSource(), event.getAmount()));
     }
 

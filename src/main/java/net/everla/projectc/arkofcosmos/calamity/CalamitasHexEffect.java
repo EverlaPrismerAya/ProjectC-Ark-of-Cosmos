@@ -22,6 +22,7 @@ public final class CalamitasHexEffect extends MobEffect {
 
     @net.minecraftforge.eventbus.api.SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public static void weaken(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
+        if (net.everla.projectc.arkofcosmos.combat.ArkDamage.compatibilityEvent(event)) return;
         event.setAmount(outgoing(event.getSource(), event.getAmount()));
     }
 
