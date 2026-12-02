@@ -26,6 +26,7 @@ public final class AncientsEntity extends Entity {
     private final Set<Integer> hit = new HashSet<>();
     private UUID ownerUuid;
     private int ownerId, kind, sign = 1, charge, age, left, parriedAt = -1;
+    private HomingAttributes tracking=new HomingAttributes(1,1);
     private boolean ended, fired, stepping, homing;
     private int soundDelay, numHits;
     private float damage, rotation, scale = 1;
@@ -57,7 +58,7 @@ public final class AncientsEntity extends Entity {
         AncientsEntity e = new AncientsEntity(ArkOfCosmos.ANCIENTS_ATTACK.get(), p.level());
         e.ownerUuid = p.getUUID(); e.ownerId = p.getId(); e.kind = kind; e.sign = sign; e.charge = charge; e.damage = damage;
         e.refreshDimensions();
-        e.frame = frame; e.velocity = velocity; e.weapon = weapon.copy(); e.setPos(at);
+        e.frame = frame; e.velocity = velocity; e.weapon = weapon.copy(); e.tracking=HomingAttributes.capture(p,e.weapon); e.setPos(at);
         e.left = kind == BLADE ? AncientsRules.SWING_UPDATES : kind == BEAM ? AncientsRules.BEAM_FRAMES : kind == STAR ? 120 : kind == BLAST ? 20 : 16;
         e.scale = kind == BLADE ? AncientsRules.scale(0, charge) : kind == BEAM ? 2.4f : kind == STAR ? 1 : 1.4f;
         e.rotation = kind == BLADE ? AncientsRules.rotation(0, sign) : 0;
@@ -143,7 +144,7 @@ public final class AncientsEntity extends Entity {
             target=t; nearest=distance;
         }
         homing=target!=null;
-        if (homing) velocity=velocity.scale(20).add(target.getBoundingBox().getCenter().subtract(position()).normalize().scale(12/16d)).scale(1/21d);
+        if (homing) {left=tracking.lock(left);velocity=tracking.blend(velocity,target.getBoundingBox().getCenter().subtract(position()).normalize().scale(12/16d),1/21d);}
         Vec3 old=position();
         if (age>5) {
             Vec3 move=Entity.collideBoundingBox(this,velocity,new AABB(old,old).inflate(10/16d),level(),List.of());

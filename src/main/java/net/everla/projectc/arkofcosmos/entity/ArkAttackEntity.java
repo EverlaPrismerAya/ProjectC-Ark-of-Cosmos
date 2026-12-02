@@ -52,6 +52,7 @@ public final class ArkAttackEntity extends CalamityAttackEntity {
                                           Vec3 position, Vec3 velocity, AttackFrame frame) {
         ArkAttackEntity attack = new ArkAttackEntity(ArkOfCosmos.ATTACK.get(), owner.level());
         attack.weapon = owner.getMainHandItem().copy();
+        attack.tracking=net.everla.projectc.arkofcosmos.combat.HomingAttributes.capture(owner,attack.weapon);
         attack.ownerUuid = owner.getUUID();
         attack.ownerEntityId = owner.getId();
         attack.attackKind = kind;

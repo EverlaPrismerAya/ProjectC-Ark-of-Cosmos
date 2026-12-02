@@ -27,6 +27,7 @@ public abstract class VanillaPlayerAttackMixin {
     @WrapOperation(method="attack",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z",ordinal=0))
     private boolean maceDamage(Entity target,DamageSource source,float amount,Operation<Boolean> original) {
         Player player=(Player)(Object)this;
+        if(player.getMainHandItem().getItem() instanceof SoulMagicWeaponItem)amount=1;
         if(player.getMainHandItem().getItem() instanceof MaceItem&&MaceCombat.canSmash(player)) {
             amount+=MaceCombat.bonus(player.fallDistance,VanillaCombat.enchant(player.getMainHandItem(),VanillaCombat.DENSITY))*aocCritical;
             source=VanillaCombat.source(player,"mace_smash");

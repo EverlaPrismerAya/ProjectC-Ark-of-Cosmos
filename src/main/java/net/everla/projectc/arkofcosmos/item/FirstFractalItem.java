@@ -9,6 +9,11 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 public final class FirstFractalItem extends SwordItem {
+    @Override public boolean isEnchantable(ItemStack stack) { return stack.getCount() == 1; }
+    @Override public boolean canApplyAtEnchantingTable(ItemStack stack, net.minecraft.world.item.enchantment.Enchantment enchantment) {
+        return enchantment != net.minecraft.world.item.enchantment.Enchantments.UNBREAKING
+            && enchantment != net.minecraft.world.item.enchantment.Enchantments.MENDING && enchantment.category.canEnchant(this);
+    }
     public FirstFractalItem() { super(Tiers.NETHERITE, 0, -2.4f, new Properties().stacksTo(1).fireResistant()); }
     @Override public boolean isDamageable(ItemStack stack) { return false; }
     @Override public com.google.common.collect.Multimap<Attribute,AttributeModifier> getAttributeModifiers(EquipmentSlot slot,ItemStack stack) {

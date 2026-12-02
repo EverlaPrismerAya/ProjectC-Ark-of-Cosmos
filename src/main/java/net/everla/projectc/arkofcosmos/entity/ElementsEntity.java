@@ -26,6 +26,7 @@ public final class ElementsEntity extends Entity {
     private final AttackRenderSnapshot clientSnapshot = new AttackRenderSnapshot();
     private UUID ownerUuid;
     private int ownerId,kind,mode,charge,age,left,life,hits,stitches,soundDelay;
+    private HomingAttributes tracking=new HomingAttributes(1,1);
     private boolean missed,ended;
     private float damage,rotation,scale=1,snapStart;
     private Vec3 velocity=Vec3.ZERO,direction=new Vec3(0,0,1),aim=Vec3.ZERO;
@@ -37,7 +38,7 @@ public final class ElementsEntity extends Entity {
     public ElementsEntity(EntityType<? extends ElementsEntity> type,Level level){super(type,level);noPhysics=true;}
     public static ElementsEntity create(LivingEntity p,int kind,int mode,int charge,float damage,Vec3 at,Vec3 velocity,AttackFrame frame){
         ElementsEntity e=new ElementsEntity(ArkOfCosmos.ELEMENTS_ATTACK.get(),p.level());
-        e.ownerUuid=p.getUUID();e.ownerId=p.getId();e.kind=kind;e.mode=mode;e.charge=charge;e.damage=damage;e.velocity=velocity;e.frame=frame;e.direction=frame.forward();e.aim=WeaponUser.aim(p);e.weapon=p.getMainHandItem().copy();e.refreshDimensions();e.setPos(at);
+        e.ownerUuid=p.getUUID();e.ownerId=p.getId();e.kind=kind;e.mode=mode;e.charge=charge;e.damage=damage;e.velocity=velocity;e.frame=frame;e.direction=frame.forward();e.aim=WeaponUser.aim(p);e.weapon=p.getMainHandItem().copy();e.tracking=HomingAttributes.capture(p,e.weapon);e.refreshDimensions();e.setPos(at);
         e.left=e.life=kind==BLADE?(mode==2?80:35):kind==NEEDLE?30:kind==STAR?120:kind==PARRY?15:70;
         e.scale=kind==NEEDLE?2.4f:kind==STAR?1.5f:1;
         for(int i=0;i<8;i++)e.stitchAngles[i]=(float)(p.getRandom().nextDouble()*Math.PI/2+Math.PI/4);
@@ -132,7 +133,7 @@ public final class ElementsEntity extends Entity {
         rotation+=(Math.abs(velocity.dot(frame.forward()))+Math.abs(velocity.dot(frame.right())))*16*.01;
         LivingEntity target=WeaponUser.nearest(p,position(),350/16d);
         if(target!=null&&(age<=5||level().clip(new ClipContext(position(),target.getBoundingBox().getCenter(),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this)).getType()==HitResult.Type.MISS))
-            velocity=velocity.scale(19/20d).add(target.getBoundingBox().getCenter().subtract(position()).normalize().scale(12/16d/20));
+            {left=tracking.lock(left);velocity=tracking.blend(velocity,target.getBoundingBox().getCenter().subtract(position()).normalize().scale(12/16d),1/20d);}
         Vec3 old=position(),next=old.add(velocity);
         if(age>5){
             // Sweep the projectile volume, not just its center, to retain the original tile hitbox.

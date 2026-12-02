@@ -11,6 +11,11 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 public final class BrokenBiomeBladeItem extends SwordItem {
+    @Override public boolean isEnchantable(ItemStack stack) { return stack.getCount() == 1; }
+    @Override public boolean canApplyAtEnchantingTable(ItemStack stack, net.minecraft.world.item.enchantment.Enchantment enchantment) {
+        return enchantment != net.minecraft.world.item.enchantment.Enchantments.UNBREAKING
+            && enchantment != net.minecraft.world.item.enchantment.Enchantments.MENDING && enchantment.category.canEnchant(this);
+    }
     public BrokenBiomeBladeItem(){super(Tiers.NETHERITE,0,-2.4f,new Item.Properties().stacksTo(1).fireResistant());}
     private static int slot(ItemStack stack,String key){int v=stack.hasTag()&&stack.getTag().contains(key)?stack.getTag().getInt(key):-1;return v>=0&&v<5?v:-1;}
     // Read legacy stored attunement only when the main slot is empty.

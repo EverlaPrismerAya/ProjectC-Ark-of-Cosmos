@@ -147,7 +147,6 @@ public final class ArkOfCosmos {
         context.registerConfig(net.minecraftforge.fml.config.ModConfig.Type.CLIENT,ProjectCClientConfig.SPEC,"projectc-client.toml");
         context.registerConfig(net.minecraftforge.fml.config.ModConfig.Type.COMMON,ProjectCCommonConfig.SPEC,"projectc-common.toml");
         IEventBus bus = context.getModEventBus();
-        net.everla.projectc.arkofcosmos.revengeance.RevengeanceModAttributes.REGISTRY.register(bus);
         net.everla.projectc.arkofcosmos.revengeance.RevengeanceModMobEffects.register(bus);
         net.everla.projectc.arkofcosmos.revengeance.RevengeanceModSounds.REGISTRY.register(bus);
         CalamitasContent.register(bus);

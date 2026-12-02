@@ -39,13 +39,14 @@ public final class BiomeEntity extends Entity {
     private Vec3 direction=new Vec3(0,0,1),velocity=Vec3.ZERO,start=Vec3.ZERO,end=Vec3.ZERO,origin=Vec3.ZERO,cp1=Vec3.ZERO,cp2=Vec3.ZERO;
     private AttackFrame frame=new AttackFrame(direction,new Vec3(1,0,0));
     private ItemStack weapon=ItemStack.EMPTY,heldStack=ItemStack.EMPTY;
+    private HomingAttributes tracking=new HomingAttributes(1,1);
     private LivingEntity target,from;
     private ListTag samples=new ListTag(),trail=new ListTag();
     public BiomeEntity(EntityType<? extends BiomeEntity> type,Level level){super(type,level);noPhysics=true;setNoGravity(true);}
     private static Vec3 center(LivingEntity p){return p instanceof Player player?OldOneEntity.swordHilt(player):p.getBoundingBox().getCenter();}
 
     private static BiomeEntity create(Player p,int kind,int mode,Vec3 at,AttackFrame f,float amount,int life){
-        BiomeEntity e=new BiomeEntity(ArkOfCosmos.BIOME_ATTACK.get(),p.level());e.startTick=p.level().getGameTime();e.ownerUuid=p.getUUID();e.ownerId=p.getId();e.kind=kind;e.mode=mode;e.frame=f;e.direction=f.forward();e.damage=amount;e.left=e.duration=life;e.heldStack=p.getMainHandItem();e.weapon=e.heldStack.copy();e.setPos(at);return e;
+        BiomeEntity e=new BiomeEntity(ArkOfCosmos.BIOME_ATTACK.get(),p.level());e.startTick=p.level().getGameTime();e.ownerUuid=p.getUUID();e.ownerId=p.getId();e.kind=kind;e.mode=mode;e.frame=f;e.direction=f.forward();e.damage=amount;e.left=e.duration=life;e.heldStack=p.getMainHandItem();e.weapon=e.heldStack.copy();e.tracking=HomingAttributes.capture(p,e.weapon);e.setPos(at);return e;
     }
     private void spawn(){level().addFreshEntity(this);publish();}
     public static void attack(Player p){
@@ -214,7 +215,7 @@ public final class BiomeEntity extends Entity {
         if(age>=15){scale+=state==0?-.02f:.02f;alpha+=state==0?30:-30;if(alpha>=250){alpha=255;state=1;}else if(alpha<=0){alpha=0;state=0;}}
         if(target==null)for(BiomeEntity e:BiomeCombat.attacks(p))if(e.kind==SIGIL&&WeaponUser.canTrack(p,e.target)){target=e.target;break;}
         if(target!=null&&!WeaponUser.canTrack(p,target))target=null;
-        if(target!=null){Vec3 to=center(target).subtract(position());if(to.length()>=to.subtract(velocity).length()&&velocity.normalize().dot(to.normalize())>Math.cos(Math.PI/4)){left=30;velocity=turn(velocity,to,Math.toRadians(lerp(12.5,2.5,clamp(to.length()*16/10)))).scale(velocity.length());}}
+        if(target!=null){left=tracking.lock(left);Vec3 to=center(target).subtract(position());if(to.length()>=to.subtract(velocity).length()&&velocity.normalize().dot(to.normalize())>Math.cos(Math.PI/4)){left=tracking.duration(30);velocity=turn(velocity,to,Math.toRadians(lerp(12.5,2.5,clamp(to.length()*16/10)))*tracking.turnScale).scale(velocity.length());}}
         Vec3 next=position().add(velocity);if(left<85&&blockBetween(position(),next)){finish(p);return;}setPos(next);direction=velocity.normalize();rotation=(float)frame.angle(direction);
         for(LivingEntity t:targets(new AABB(position(),position()).inflate(1),p))if(hit(p,t,10,damage,false)){t.addEffect(new net.minecraft.world.effect.MobEffectInstance(ArkOfCosmos.ARMOR_CRUNCH.get(),30));finish(p);break;}
     }

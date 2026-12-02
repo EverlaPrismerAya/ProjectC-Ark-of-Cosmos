@@ -11,6 +11,11 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 public final class TrueBiomeBladeItem extends SwordItem {
+    @Override public boolean isEnchantable(ItemStack stack) { return stack.getCount() == 1; }
+    @Override public boolean canApplyAtEnchantingTable(ItemStack stack, net.minecraft.world.item.enchantment.Enchantment enchantment) {
+        return enchantment != net.minecraft.world.item.enchantment.Enchantments.UNBREAKING
+            && enchantment != net.minecraft.world.item.enchantment.Enchantments.MENDING && enchantment.category.canEnchant(this);
+    }
     public TrueBiomeBladeItem(){super(Tiers.NETHERITE,0,-2.4f,new Item.Properties().stacksTo(1).fireResistant());}
     public static int main(ItemStack s){return s.hasTag()?Math.floorMod(s.getTag().getInt("BiomeMain"),4):0;}
     public static int secondary(ItemStack s){int m=main(s),v=s.hasTag()&&s.getTag().contains("BiomeSecondary")?Math.floorMod(s.getTag().getInt("BiomeSecondary"),4):1;return v==m?(m+1)%4:v;}

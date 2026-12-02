@@ -10,6 +10,11 @@ import java.util.List;
 import net.everla.projectc.arkofcosmos.calamity.combat.GalaxiaRules;
 
 public final class GalaxiaItem extends SwordItem {
+    @Override public boolean isEnchantable(ItemStack stack) { return stack.getCount() == 1; }
+    @Override public boolean canApplyAtEnchantingTable(ItemStack stack, net.minecraft.world.item.enchantment.Enchantment enchantment) {
+        return enchantment != net.minecraft.world.item.enchantment.Enchantments.UNBREAKING
+            && enchantment != net.minecraft.world.item.enchantment.Enchantments.MENDING && enchantment.category.canEnchant(this);
+    }
     public GalaxiaItem() { super(Tiers.NETHERITE, 0, -2.4f, new Item.Properties().stacksTo(1).fireResistant()); }
     public static int mode(ItemStack stack) { return Math.floorMod(stack.getOrCreateTag().getInt("GalaxiaMode"),4); }
     @Override public com.google.common.collect.Multimap<net.minecraft.world.entity.ai.attributes.Attribute,net.minecraft.world.entity.ai.attributes.AttributeModifier> getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot slot,ItemStack stack) {

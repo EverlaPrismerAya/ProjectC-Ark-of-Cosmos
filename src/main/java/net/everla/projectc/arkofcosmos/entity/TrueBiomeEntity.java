@@ -34,6 +34,7 @@ public final class TrueBiomeEntity extends Entity {
     private ItemStack weapon=ItemStack.EMPTY,heldStack=ItemStack.EMPTY;
     private int selectedMain,selectedSecondary;
     private TrueBiomeEntity wheel;
+    private HomingAttributes tracking=new HomingAttributes(1,1);
     private LivingEntity target,from;
     private final Map<UUID,Integer> immunity=new HashMap<>();
     static final Map<LivingEntity,Map<UUID,Long>> NPC_IMMUNITY=new WeakHashMap<>();
@@ -48,7 +49,7 @@ public final class TrueBiomeEntity extends Entity {
     private static TrueBiomeEntity create(Player p,int kind,int mode,Vec3 at,AttackFrame frame,float damage,int life){
         TrueBiomeEntity e=new TrueBiomeEntity(ArkOfCosmos.TRUE_BIOME_ATTACK.get(),p.level());
         e.ownerUuid=p.getUUID();e.ownerId=p.getId();e.kind=kind;e.mode=mode;e.frame=frame;e.direction=frame.forward();e.damage=damage;e.left=life;
-        e.heldStack=p.getMainHandItem();e.weapon=e.heldStack.copy();e.selectedMain=TrueBiomeBladeItem.main(e.weapon);e.selectedSecondary=TrueBiomeBladeItem.secondary(e.weapon);e.setPos(at);
+        e.heldStack=p.getMainHandItem();e.weapon=e.heldStack.copy();e.tracking=HomingAttributes.capture(p,e.weapon);e.selectedMain=TrueBiomeBladeItem.main(e.weapon);e.selectedSecondary=TrueBiomeBladeItem.secondary(e.weapon);e.setPos(at);
         p.level().addFreshEntity(e);return e;
     }
     public static TrueBiomeEntity blade(Player p,int mode){
@@ -205,9 +206,9 @@ public final class TrueBiomeEntity extends Entity {
         if(target==null){for(TrueBiomeEntity e:TrueBiomeCombat.attacks(p))if(e.kind==SIGIL&&WeaponUser.canTrack(p,e.target)){target=e.target;break;}}
         else if(!WeaponUser.canTrack(p,target))target=null;
         if(WeaponUser.canTrack(p,target)){
-            Vec3 to=center(target).subtract(position());
+            left=tracking.lock(left);Vec3 to=center(target).subtract(position());
             if(to.length()>=to.subtract(velocity).length()&&velocity.normalize().dot(to.normalize())>Math.cos(Math.PI/4)){
-                left=70;double limit=Math.toRadians(lerp(15,2.5,clamp(to.length()*16/10)));velocity=turn(velocity,to,limit).scale(velocity.length());
+                left=tracking.duration(70);double limit=Math.toRadians(lerp(15,2.5,clamp(to.length()*16/10)))*tracking.turnScale;velocity=turn(velocity,to,limit).scale(velocity.length());
             }
         }
         Vec3 old=position();setPos(old.add(velocity));direction=velocity.normalize();rotation=(float)frame.angle(direction);

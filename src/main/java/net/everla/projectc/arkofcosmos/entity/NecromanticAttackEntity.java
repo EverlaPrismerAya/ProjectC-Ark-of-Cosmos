@@ -31,11 +31,12 @@ public final class NecromanticAttackEntity extends Entity implements OwnableEnti
     private int age,lifetime=90000,death,variant;
     private float damage,scale=1,opacity=1,rotation;
     private double laserLength;
+    private double rangeScale=1,speedScale=1;
     private boolean ending,strong,returning;
     private Vec3 velocity=Vec3.ZERO,direction=new Vec3(0,0,1),hover=Vec3.ZERO,anchor=Vec3.ZERO;
     private final Deque<Vec3> trail=new ArrayDeque<>();
-    private final Map<UUID,Long> hitUntil=new HashMap<>();
-    private static final Map<LivingEntity,EnumMap<Kind,Long>> SHARED_HITS=new WeakHashMap<>();
+    private final Map<UUID,Double> hitUntil=new HashMap<>();
+    private static final Map<LivingEntity,EnumMap<Kind,Double>> SHARED_HITS=new WeakHashMap<>();
     private ListTag samples=new ListTag();
     public NecromanticAttackEntity(EntityType<? extends NecromanticAttackEntity> type,Level level){super(type,level);noPhysics=true;setNoGravity(true);}
     public Kind kind(){return level().isClientSide?Kind.values()[Math.min(Kind.values().length-1,Math.max(0,view().getInt("Kind")))]:kind;}
@@ -44,7 +45,8 @@ public final class NecromanticAttackEntity extends Entity implements OwnableEnti
     public float power(){return (float)Math.pow(lerpValue(15,840,age()),4);}
     public static double lerpValue(double a,double b,double value){return Math.max(0,Math.min(1,(value-a)/(b-a)));}
     public static double smooth(double a,double b,double value){double t=Math.max(0,Math.min(1,value));return a+(b-a)*t*t*(3-2*t);}
-    public double diameter(){return smooth(54,185,power())/16;}
+    public double rangeScale(){return level().isClientSide?(view().contains("RangeScale")?view().getDouble("RangeScale"):1):rangeScale;}
+    public double diameter(){return smooth(54,185,power())/16*rangeScale();}
     @Override public UUID getOwnerUUID(){return owner;}
     @Override public Player getOwner(){return owner==null?null:level().getPlayerByUUID(owner);}
     public ItemStack weapon(){return weapon;}
@@ -52,7 +54,9 @@ public final class NecromanticAttackEntity extends Entity implements OwnableEnti
     public static boolean casting(Player player){return !player.level().getEntitiesOfClass(NecromanticAttackEntity.class,player.getBoundingBox().inflate(128),e->e.root()&&player.getUUID().equals(e.owner)&&!e.isRemoved()).isEmpty();}
     public static NecromanticAttackEntity cast(Player player,NecromanticWeaponItem item,InteractionHand hand){
         var e=spawn(player,item.rancor?Kind.RANCOR:Kind.CONGREGATION,player.getBoundingBox().getCenter().add(0,.75,0),item.rancor?Vec3.ZERO:new Vec3(0,10/16d,0),item.damage(player.getItemInHand(hand),player),null);
-        e.hand=hand;e.weapon=player.getItemInHand(hand).copy();e.direction=player.getLookAngle();e.publish();
+        e.hand=hand;e.weapon=player.getItemInHand(hand).copy();e.direction=player.getLookAngle();
+        e.rangeScale=net.everla.projectc.arkofcosmos.item.SoulMagicWeaponItem.rangeScale(e.weapon,player);
+        e.speedScale=net.everla.projectc.arkofcosmos.item.SoulMagicWeaponItem.speedScale(e.weapon,player);e.publish();
         if(!item.rancor)e.sound("spirit_open");return e;
     }
     private static NecromanticAttackEntity spawn(Player p,Kind kind,Vec3 at,Vec3 velocity,float damage,UUID parent){
@@ -98,10 +102,11 @@ public final class NecromanticAttackEntity extends Entity implements OwnableEnti
         Vec3 ideal=ArkCombat.aim(p).subtract(p.getBoundingBox().getCenter()).normalize();direction=moveTowards(direction,ideal,.05);
         setPos(p.getBoundingBox().getCenter().add(direction.normalize().scale(scale*56/16d)));
         if(age<179)return;
-        Vec3 forward=direction.normalize();double beamScale=Math.min(2,1+.15*(age-178));
-        laserLength=scan(forward,beamScale*8/16d);
+        Vec3 forward=direction.normalize();double beamScale=Math.min(2,1+.15*(age-178))*rangeScale;
+        double radius=beamScale*20/16d;
+        laserLength=scan(forward,radius*2);
         Vec3 end=position().add(forward.scale(laserLength));
-        for(var target:targets(new AABB(position(),end).inflate(.1),p))if(target.getBoundingBox().contains(position())||target.getBoundingBox().clip(position(),end).isPresent())hit(p,target,damage,5,now,false);
+        for(var target:targets(new AABB(position(),end).inflate(radius),p))if(net.everla.projectc.arkofcosmos.calamity.CalamitasCollision.sweptSphereHits(position(),end,radius,target.getBoundingBox()))hit(p,target,damage,5,now,false);
         if(random.nextInt(8)==0){
             Vec3 endOffset=randomPlane(forward,80/16d,8/16d);BlockPos ground=findGround(end.add(endOffset),5);
             if(ground!=null)spawn(p,Kind.ARM,Vec3.atBottomCenterOf(ground).add(0,1,0),Vec3.ZERO,damage*2/3,null);
@@ -184,9 +189,11 @@ public final class NecromanticAttackEntity extends Entity implements OwnableEnti
     }
     private List<LivingEntity> targets(AABB box,Player p){return level().getEntitiesOfClass(LivingEntity.class,box,e->WeaponUser.canHit(p,e));}
     private void hit(Player p,LivingEntity target,float amount,int cooldown,long now,boolean shared){
-        var sharedHits=shared?SHARED_HITS.computeIfAbsent(target,k->new EnumMap<>(Kind.class)):null;long until=shared?sharedHits.getOrDefault(kind,0L):hitUntil.getOrDefault(target.getUUID(),0L);
+        double interval=root()?Math.max(1,cooldown/speedScale):cooldown;
+        var sharedHits=shared?SHARED_HITS.computeIfAbsent(target,k->new EnumMap<>(Kind.class)):null;double until=shared?sharedHits.getOrDefault(kind,0d):hitUntil.getOrDefault(target.getUUID(),0d);
         if(now<until)return;
-        if(shared)sharedHits.put(kind,now+cooldown);else hitUntil.put(target.getUUID(),now+cooldown);
+        double next=(until>0&&now-until<1?until:now)+interval;
+        if(shared)sharedHits.put(kind,next);else hitUntil.put(target.getUUID(),next);
         DamageSource source=new DamageSource(p.damageSources().indirectMagic(this,p).typeHolder(),this,p);
         boolean success;
         if(ArkDamage.netherApollyon(target)){
@@ -211,17 +218,17 @@ public final class NecromanticAttackEntity extends Entity implements OwnableEnti
     public boolean protectRemoval(RemovalReason reason){var p=getOwner();return reason==RemovalReason.DISCARDED&&!level().isClientSide&&!ending&&p!=null&&p.isAlive();}
     @Override public void remove(RemovalReason reason){if(!protectRemoval(reason))super.remove(reason);}
     private void sound(String sound){if(!level().isClientSide)level().playSound(null,getX(),getY(),getZ(),CalamitasContent.necromanticSound(sound),net.minecraft.sounds.SoundSource.PLAYERS,1,1);}
-    private CompoundTag sample(){var tag=new CompoundTag();tag.putBoolean("Returning",returning);tag.putInt("Age",age);put(tag,"Position",position());put(tag,"Velocity",velocity);put(tag,"Direction",direction);tag.putFloat("Scale",scale);tag.putFloat("Opacity",opacity);tag.putFloat("Rotation",rotation);tag.putInt("Death",death);tag.putDouble("Length",laserLength);return tag;}
+    private CompoundTag sample(){var tag=new CompoundTag();tag.putBoolean("Returning",returning);tag.putInt("Age",age);put(tag,"Position",position());put(tag,"Velocity",velocity);put(tag,"Direction",direction);tag.putFloat("Scale",scale);tag.putFloat("Opacity",opacity);tag.putFloat("Rotation",rotation);tag.putInt("Death",death);tag.putDouble("Length",laserLength);tag.putDouble("RangeScale",rangeScale);tag.putDouble("SpeedScale",speedScale);return tag;}
     private void publish(){var tag=sample();tag.putInt("Kind",kind.ordinal());tag.putInt("Owner",getOwner()==null?-1:getOwner().getId());tag.putInt("Variant",variant);tag.putInt("Lifetime",lifetime);tag.putBoolean("Strong",strong);tag.put("Samples",samples.copy());entityData.set(VIEW,tag);}
     public static void put(CompoundTag tag,String key,Vec3 value){var list=new ListTag();list.add(DoubleTag.valueOf(value.x));list.add(DoubleTag.valueOf(value.y));list.add(DoubleTag.valueOf(value.z));tag.put(key,list);}
     public static Vec3 vector(CompoundTag tag,String key){var list=tag.getList(key,6);return list.size()==3?new Vec3(list.getDouble(0),list.getDouble(1),list.getDouble(2)):Vec3.ZERO;}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){tag.put("State",sample());tag.putString("Kind",kind.name());if(owner!=null)tag.putUUID("Owner",owner);if(parent!=null)tag.putUUID("Parent",parent);tag.putInt("Hand",hand.ordinal());tag.put("Weapon",weapon.save(new CompoundTag()));tag.putFloat("Damage",damage);tag.putInt("Lifetime",lifetime);tag.putInt("Variant",variant);tag.putBoolean("Strong",strong);put(tag,"Hover",hover);put(tag,"Anchor",anchor);var hits=new ListTag();hitUntil.forEach((uuid,until)->{var hit=new CompoundTag();hit.putUUID("Target",uuid);hit.putLong("Until",until);hits.add(hit);});tag.put("Hits",hits);var history=new ListTag();for(Vec3 point:trail){var t=new CompoundTag();put(t,"P",point);history.add(t);}tag.put("Trail",history);}
+    @Override protected void addAdditionalSaveData(CompoundTag tag){tag.put("State",sample());tag.putString("Kind",kind.name());if(owner!=null)tag.putUUID("Owner",owner);if(parent!=null)tag.putUUID("Parent",parent);tag.putInt("Hand",hand.ordinal());tag.put("Weapon",weapon.save(new CompoundTag()));tag.putFloat("Damage",damage);tag.putInt("Lifetime",lifetime);tag.putInt("Variant",variant);tag.putBoolean("Strong",strong);put(tag,"Hover",hover);put(tag,"Anchor",anchor);var hits=new ListTag();hitUntil.forEach((uuid,until)->{var hit=new CompoundTag();hit.putUUID("Target",uuid);hit.putDouble("Until",until);hits.add(hit);});tag.put("Hits",hits);var history=new ListTag();for(Vec3 point:trail){var t=new CompoundTag();put(t,"P",point);history.add(t);}tag.put("Trail",history);}
     @Override protected void readAdditionalSaveData(CompoundTag tag){
         try{kind=Kind.valueOf(tag.getString("Kind"));}catch(IllegalArgumentException invalid){ending=true;return;}
         owner=tag.hasUUID("Owner")?tag.getUUID("Owner"):null;parent=tag.hasUUID("Parent")?tag.getUUID("Parent"):null;hand=tag.getInt("Hand")==1?InteractionHand.OFF_HAND:InteractionHand.MAIN_HAND;
         weapon=ItemStack.of(tag.getCompound("Weapon"));damage=tag.getFloat("Damage");lifetime=Math.max(1,tag.getInt("Lifetime"));variant=Math.max(0,tag.getInt("Variant"));if(kind==Kind.ARM)variant%=6;strong=tag.getBoolean("Strong");hover=vector(tag,"Hover");anchor=vector(tag,"Anchor");
-        var state=tag.getCompound("State");age=Math.max(0,state.getInt("Age"));death=state.getInt("Death");scale=state.getFloat("Scale");opacity=state.getFloat("Opacity");rotation=state.getFloat("Rotation");laserLength=state.getDouble("Length");velocity=vector(state,"Velocity");direction=vector(state,"Direction");
-        hitUntil.clear();for(Tag t:tag.getList("Hits",10)){var hit=(CompoundTag)t;if(hit.hasUUID("Target"))hitUntil.put(hit.getUUID("Target"),hit.getLong("Until"));}trail.clear();for(Tag t:tag.getList("Trail",10))if(trail.size()<8)trail.addLast(vector((CompoundTag)t,"P"));publish();
+        var state=tag.getCompound("State");rangeScale=state.contains("RangeScale")?Math.max(.01,state.getDouble("RangeScale")):1;speedScale=state.contains("SpeedScale")?Math.max(.01,state.getDouble("SpeedScale")):1;age=Math.max(0,state.getInt("Age"));death=state.getInt("Death");scale=state.getFloat("Scale");opacity=state.getFloat("Opacity");rotation=state.getFloat("Rotation");laserLength=state.getDouble("Length");velocity=vector(state,"Velocity");direction=vector(state,"Direction");
+        hitUntil.clear();for(Tag t:tag.getList("Hits",10)){var hit=(CompoundTag)t;if(hit.hasUUID("Target"))hitUntil.put(hit.getUUID("Target"),hit.getDouble("Until"));}trail.clear();for(Tag t:tag.getList("Trail",10))if(trail.size()<8)trail.addLast(vector((CompoundTag)t,"P"));publish();
     }
     @Override public Packet<ClientGamePacketListener> getAddEntityPacket(){return NetworkHooks.getEntitySpawningPacket(this);}
 }

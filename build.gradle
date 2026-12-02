@@ -210,6 +210,13 @@ repositories {
 }
 
 dependencies {
+    // Optional development runtime; production remains usable without Apotheosis.
+    if (findProperty('devApotheosis') != 'false') {
+        runtimeOnly fg.deobf('maven.modrinth:apotheosis:tT3CLYvK') // 7.4.8
+        runtimeOnly fg.deobf('maven.modrinth:apothic-attributes:fwL9CWGd') // 1.3.7
+        runtimeOnly fg.deobf('maven.modrinth:placebo:6SkuAGoz') // 8.6.3
+        runtimeOnly fg.deobf('maven.modrinth:patchouli:94dtOLgZ') // 1.20.1-85
+    }
     // Local development runtime only; disable with -PdevIceAndFire=false for absence checks.
     if (findProperty('devIceAndFire') != 'false') {
         runtimeOnly fg.deobf('local:IceAndFireCE:1.2.5-1.20.1-forge')

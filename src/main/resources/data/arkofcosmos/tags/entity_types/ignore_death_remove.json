@@ -21,6 +21,8 @@
     { "id": "goety:apostle", "required": false },
     { "id": "minecraft:wither", "required": false },
     { "id": "traveloptics:zaevorath", "required": false },
-    { "id": "traveloptics:the_nightwarden", "required": false}
+    { "id": "traveloptics:the_nightwarden", "required": false},
+    { "id": "alexscaves:hullbreaker", "required": false},
+    { "id": "alexscaves:luxtructosaurus", "required": false}
   ]
 }

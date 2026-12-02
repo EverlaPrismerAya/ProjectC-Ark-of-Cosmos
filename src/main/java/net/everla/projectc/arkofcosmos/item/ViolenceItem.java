@@ -9,6 +9,11 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 public final class ViolenceItem extends SwordItem {
+    @Override public boolean isEnchantable(ItemStack stack) { return stack.getCount() == 1; }
+    @Override public boolean canApplyAtEnchantingTable(ItemStack stack, net.minecraft.world.item.enchantment.Enchantment enchantment) {
+        return enchantment != net.minecraft.world.item.enchantment.Enchantments.UNBREAKING
+            && enchantment != net.minecraft.world.item.enchantment.Enchantments.MENDING && enchantment.category.canEnchant(this);
+    }
     public static final float BASE_DAMAGE = 24.25f;
     public ViolenceItem() { super(Tiers.NETHERITE, 0, -2.4f, new Properties().stacksTo(1).fireResistant()); }
     @Override public boolean isDamageable(ItemStack stack) { return false; }

@@ -13,13 +13,13 @@ import net.minecraft.world.level.Level;
 
 public final class BejeweledStaffItem extends SoulMagicWeaponItem {
     // Absolute source clock preserves the 22-frame cadence across releases and repeated use packets.
-    private static final Map<Player,Long> NEXT=new WeakHashMap<>();
+    private static final Map<Player,Double> NEXT=new WeakHashMap<>();
     public BejeweledStaffItem(){super("bejeweled_staff",new Properties().stacksTo(1).rarity(Rarity.RARE));}
-    private boolean volley(Player player,ItemStack stack,boolean first){
-        long now=player.level().getGameTime()*3,next=NEXT.getOrDefault(player,now);
+    private boolean volley(Player player,ItemStack stack,boolean first,double now){
+        double next=NEXT.getOrDefault(player,now);
         if(now<next)return true;
         if(!WitchSouls.pay(player,soulCost(stack)))return false;
-        NEXT.put(player,(first?now:Math.max(next,now-2))+22);
+        NEXT.put(player,(first?now:Math.max(next,now-2))+Math.max(1,22/speedScale(stack,player)));
         BejeweledBoltEntity.cast(player,stack,damage(stack,player));
         return true;
     }
@@ -27,14 +27,15 @@ public final class BejeweledStaffItem extends SoulMagicWeaponItem {
         ItemStack stack=player.getItemInHand(hand);
         player.startUsingItem(hand);
         // A failed server cast must also synchronize the stopped-use flag to the predicting client.
-        if(!level.isClientSide&&!volley(player,stack,true)){player.stopUsingItem();return InteractionResultHolder.fail(stack);}
+        if(!level.isClientSide&&!volley(player,stack,true,level.getGameTime()*3)){player.stopUsingItem();return InteractionResultHolder.fail(stack);}
         return InteractionResultHolder.consume(stack);
     }
     @Override public int getUseDuration(ItemStack stack){return 72000;}
     @Override public UseAnim getUseAnimation(ItemStack stack){return UseAnim.BOW;}
     @Override public void onUseTick(Level level,LivingEntity user,ItemStack stack,int remaining){
         if(!level.isClientSide&&user instanceof Player player){
-            if(!player.isAlive()||player.isSpectator()||player.getItemInHand(player.getUsedItemHand())!=stack||!volley(player,stack,false))player.stopUsingItem();
+            for(int sub=0;sub<3&&player.isUsingItem();sub++)
+                if(!player.isAlive()||player.isSpectator()||player.getItemInHand(player.getUsedItemHand())!=stack||!volley(player,stack,false,level.getGameTime()*3+sub))player.stopUsingItem();
         }
     }
     @Override public Component getName(ItemStack stack){return Component.translatable(getDescriptionId()).withStyle(s->s.withColor(0xFF80D0));}

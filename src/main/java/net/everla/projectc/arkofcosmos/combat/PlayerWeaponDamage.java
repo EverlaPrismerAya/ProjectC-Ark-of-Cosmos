@@ -11,6 +11,17 @@ import net.minecraft.world.item.ItemStack;
 public final class PlayerWeaponDamage {
     private PlayerWeaponDamage() {}
 
+    public static double attributeValue(LivingEntity owner,ItemStack weapon,net.minecraft.world.entity.ai.attributes.Attribute attribute) {
+        var value=new AttributeInstance(attribute,ignored->{});
+        value.replaceFrom(owner.getAttribute(attribute));
+        owner.getMainHandItem().getAttributeModifiers(EquipmentSlot.MAINHAND).get(attribute)
+                .forEach(modifier->value.removeModifier(modifier.getId()));
+        weapon.getAttributeModifiers(EquipmentSlot.MAINHAND).get(attribute).forEach(modifier->{
+            value.removeModifier(modifier.getId());value.addTransientModifier(modifier);
+        });
+        return value.getValue();
+    }
+
     public static float scale(LivingEntity owner, ItemStack weapon, float damage) {
         if (!(owner instanceof Player) || damage <= 0) return damage;
         return (float)(damage * factor(owner.getAttribute(Attributes.ATTACK_DAMAGE),

@@ -1,7 +1,6 @@
 package net.everla.projectc.arkofcosmos.revengeance;
 
 import net.everla.projectc.arkofcosmos.ArkOfCosmos;
-import net.everla.projectc.arkofcosmos.revengeance.RevengeanceModAttributes;
 import net.everla.projectc.arkofcosmos.revengeance.RevengeanceModMobEffects;
 import net.everla.projectc.arkofcosmos.revengeance.RevengeanceModSounds;
 import net.minecraft.resources.ResourceLocation;
@@ -30,7 +29,7 @@ public class RageSystemHandler {
 
     @SubscribeEvent
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        resetAttributes(event.getEntity());
+        resetMeters(event.getEntity());
         event.getEntity().getPersistentData().remove("lastRageCombatTime");
         event.getEntity().getPersistentData().remove("rageProximityUntil");
     }
@@ -66,27 +65,16 @@ public class RageSystemHandler {
 
 
     /**
-     * 重置实体的怒气和肾上腺素属性
+     * 重置玩家的怒气和肾上腺素 NBT
      * 在玩家重生时调用此方法
      */
-    public static void resetAttributes(Entity entity) {
-        // 只处理LivingEntity
-        if (!(entity instanceof LivingEntity living)) {
-            return;
-        }
-
-        // 重置怒气值
-        if (living.getAttributes().hasAttribute(RevengeanceModAttributes.RAGE_LEVEL.get())) {
-            living.getAttribute(RevengeanceModAttributes.RAGE_LEVEL.get()).setBaseValue(0);
-            // 同时清除相关标记
-            living.getPersistentData().putBoolean("rageFullSoundPlayed", false);
-            living.getPersistentData().putBoolean("enabledRage", false);
-        }
-
-        // 重置肾上腺素值
-        if (living.getAttributes().hasAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get())) {
-            living.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).setBaseValue(0);
-        }
+    public static void resetMeters(Entity entity) {
+        if (!(entity instanceof Player player)) return;
+        CombatBoostData.setRage(player, 0);
+        CombatBoostData.setAdrenaline(player, 0);
+        player.getPersistentData().putBoolean("rageFullSoundPlayed", false);
+        player.getPersistentData().putBoolean("enabledRage", false);
+        player.getPersistentData().putBoolean("adrenalineFullSoundPlayed", false);
     }
 
     // 创建一个静态的TagKey，避免重复创建
@@ -100,8 +88,7 @@ public class RageSystemHandler {
 
     /** Calamity 1a8cebd: proximity rage uses the best target, never a sum of enemies. */
     public static void chargeRageForPlayer(Player player) {
-        var meter=player.getAttribute(RevengeanceModAttributes.RAGE_LEVEL.get());
-        if(player.level().isClientSide() || meter==null || player.hasEffect(RevengeanceModMobEffects.RAGE_EFFECT.get()))return;
+        if(player.level().isClientSide() || player.hasEffect(RevengeanceModMobEffects.RAGE_EFFECT.get()))return;
         double rate=0;
         Vec3 center=player.getBoundingBox().getCenter();
         // Source checks all active enemies; a large half-extent can qualify a distant center.
@@ -123,11 +110,11 @@ public class RageSystemHandler {
         if(rate>0) {
             // Proximity only holds combat open briefly; it does not grant the 10-second hit grace.
             data.putLong("rageProximityUntil",now+1);
-            meter.setBaseValue(Math.min(config("required_charge"),meter.getValue()+rate*config("required_charge")/config("charge_ticks")));
+            CombatBoostData.setRage(player, Math.min(config("required_charge"),CombatBoostData.rage(player)+rate*config("required_charge")/config("charge_ticks")));
         } else {
             boolean hitGrace=data.contains("lastRageCombatTime") && now-data.getLong("lastRageCombatTime")<config("combat_delay_ticks");
             if(!hitGrace && now>=data.getLong("rageProximityUntil"))
-                meter.setBaseValue(Math.max(0,meter.getValue()-config("required_charge")/config("decay_ticks")));
+                CombatBoostData.setRage(player, Math.max(0,CombatBoostData.rage(player)-config("required_charge")/config("decay_ticks")));
         }
     }
 
@@ -170,19 +157,13 @@ public class RageSystemHandler {
      */
     public static void activateRage(Entity entity) {
         // 快速类型检查
-        if (!(entity instanceof LivingEntity
-                living)) {
+        if (!(entity instanceof Player living) || entity.level().isClientSide()) {
             return;
         }
 
-        // 检查是否有怒气属性
-        if (!living.getAttributes().hasAttribute
-                (RevengeanceModAttributes.RAGE_LEVEL.get())) {
-            return;
-        }
 
         // 检查怒气值是否达到100且没有激活怒气效果
-        if (living.getAttribute(RevengeanceModAttributes.RAGE_LEVEL.get()).getValue() >= config("required_charge") 
+        if (CombatBoostData.rage(living) >= config("required_charge")
                 && !living.hasEffect(RevengeanceModMobEffects.RAGE_EFFECT.get())) {
             // 仅在服务器端添加效果
             if (!entity.level().isClientSide())
@@ -231,16 +212,14 @@ public class RageSystemHandler {
      */
     public static void
     handleRageAnimation(Entity entity) {
-        //快速检查：必须是LivingEntity且在服务器端
-        if (!(entity instanceof LivingEntity
-                living) || living.level().isClientSide()) {
+        //快速检查：必须是玩家且在服务器端
+        if (!(entity instanceof Player living) || living.level().isClientSide()) {
             return;
         }
 
-        // 获取怒气值，如果没有怒气属性则默认为0
+        // 读取玩家 NBT 中的怒气值
         double rageValue =
-                living.getAttributes().hasAttribute(RevengeanceModAttributes.RAGE_LEVEL.get()) ?
-                        living.getAttribute(RevengeanceModAttributes.RAGE_LEVEL.get()).getValue() : 0;
+                CombatBoostData.rage(living);
 
         // 处理音效播放逻辑
         boolean soundPlayed = living.getPersistentData().getBoolean("rageFullSoundPlayed");
@@ -268,21 +247,17 @@ public class RageSystemHandler {
      * 当玩家有怒气效果时，逐渐消耗rage_level
      */
     public static void handleRageConsumption(Player player) {
-        // 检查玩家是否有怒气属性
-        if (!player.getAttributes().hasAttribute(RevengeanceModAttributes.RAGE_LEVEL.get())) {
-            return;
-        }
 
         // 检查玩家是否有怒气效果
         if (player.hasEffect(RevengeanceModMobEffects.RAGE_EFFECT.get())) {
-            double currentRage = player.getAttribute(RevengeanceModAttributes.RAGE_LEVEL.get()).getValue();
+            double currentRage = CombatBoostData.rage(player);
             
             if (currentRage > 0) {
                 // Drain over the duration captured at activation, including permanent upgrades.
                 double consumptionRate = currentRage / Math.max(1, player.getEffect(RevengeanceModMobEffects.RAGE_EFFECT.get()).getDuration()); // 每tick消耗的怒气值
                 double newRage = Math.max(0, currentRage - consumptionRate);
                 
-                player.getAttribute(RevengeanceModAttributes.RAGE_LEVEL.get()).setBaseValue(newRage);
+                CombatBoostData.setRage(player, newRage);
             }
         }
     }

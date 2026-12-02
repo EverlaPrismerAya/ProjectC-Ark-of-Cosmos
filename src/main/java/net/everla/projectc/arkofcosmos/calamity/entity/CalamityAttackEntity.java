@@ -32,6 +32,7 @@ import java.util.List;
  * Derived code retains the terms in THIRD_PARTY_NOTICES.md; this is not a standalone GPL-3.0-only file.
  */
 public abstract class CalamityAttackEntity extends Entity {
+    protected net.everla.projectc.arkofcosmos.combat.HomingAttributes tracking=new net.everla.projectc.arkofcosmos.combat.HomingAttributes(1,1);
     protected Kind attackKind = Kind.BLADE;
     protected ItemStack weapon = ItemStack.EMPTY;
     protected int lastStitches;
@@ -127,13 +128,13 @@ public abstract class CalamityAttackEntity extends Entity {
     protected void bolt(Player owner) {
         if (targetId < 0) {
             LivingEntity target = ArkCombat.nearest(owner, position(), 812 * ArkCombat.PIXEL);
-            if (target != null) targetId = target.getId();
+            if (target != null) {targetId = target.getId();left=tracking.lock(left);}
         } else {
             Entity target = level().getEntity(targetId);
             if (target instanceof LivingEntity living && ArkCombat.enemy(owner, living)) {
                 Vec3 offset = target.getBoundingBox().getCenter().subtract(position());
                 if (velocity.normalize().dot(offset.normalize()) > -1 + 1e-10)
-                    velocity = ArkGeometry.turn(velocity, offset, homing, frame.normal());
+                    velocity = ArkGeometry.turn(velocity, offset, homing*tracking.turnScale, frame.normal());
             } else targetId = -1;
         }
         rotation = (float)frame.angle(velocity);
@@ -177,6 +178,7 @@ public abstract class CalamityAttackEntity extends Entity {
     protected CalamityAttackEntity spawnBolt(Player owner, Vec3 position, Vec3 velocity, float multiplier, float strength) {
         CalamityAttackEntity bolt = ArkAttackEntity.create(owner, Kind.BOLT, 0, 0, truncateDamage(multiplier), position, velocity, frame);
         bolt.weapon = weapon.copy();
+        bolt.tracking=net.everla.projectc.arkofcosmos.combat.HomingAttributes.capture(owner,bolt.weapon);
         bolt.homing = strength;
         return bolt;
     }

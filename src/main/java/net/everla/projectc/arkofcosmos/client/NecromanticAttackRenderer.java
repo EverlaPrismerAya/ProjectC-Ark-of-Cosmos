@@ -31,7 +31,7 @@ public final class NecromanticAttackRenderer extends EntityRenderer<NecromanticA
                 circle("rancor_circle",at,plane,state.getFloat("Rotation"),scale,opacity*.7f,false,partial);
                 circle("rancor_circle_inner_glow",at,plane,0,scale*1.075,opacity*.5f,true,partial);
                 circle("rancor_circle_inner",at,plane,0,scale,opacity*.7f,false,partial);
-                if(age>=179)beam(at,forward,state.getDouble("Length"),Math.min(2,1+.15*(age-178)),partial);
+                if(age>=179)beam(at,forward,state.getDouble("Length"),Math.min(2,1+.15*(age-178))*e.rangeScale(),partial);
             }
             case ARM->{
                 int frame=state.getInt("Variant");double angle=state.getFloat("Rotation");double radius=opacity*scale*5/16d;

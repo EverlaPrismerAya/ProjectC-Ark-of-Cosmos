@@ -96,7 +96,7 @@ public final class NecromanticEffects {
                     double mix=random.nextDouble()*.7,speed=(.8+random.nextDouble()*1.2)*(random.nextInt(8)==0?1.7:1)/16;
                     add(4,book.add(ball(5/16d)),new Vec3(Math.sin(.44),Math.cos(.44),0).scale(speed),8,100,new float[]{(float)((139/255d+(1-139/255d)*mix)*.5),0,(float)(mix*.5),0});particles.get(particles.size()-1).owner=owner.getId();
                 }
-                double size=smooth(54,185,power);if(age>2)size+=velocity.length()*16*4.2;size=Math.min(210,size)*(1-.5*lerpValue(0,35,death));
+                double size=smooth(54,185,power);if(age>2)size+=velocity.length()*16*4.2;size=Math.min(210,size)*(1-.5*lerpValue(0,35,death))*e.rangeScale();
                 int count=random.nextInt(8)==0?3:1;
                 for(int i=0;i<count;i++){
                     Vec3 spawn=at.add(ball(size/26/16));add(0,spawn,ball(4.4/16),size,100,null);
@@ -164,7 +164,7 @@ public final class NecromanticEffects {
     }
     private static void head(NecromanticAttackEntity e,float partial,boolean back){
         boolean big=e.power()>.62;String texture=back?(big?"spirit_back_big":"spirit_back"):(big?"spirit_head_big":"spirit_head");int[] size=ArkFxDraw.size(texture);int frames=big?9:6,h=size[1]/frames;
-        double scale=e.view().getFloat("Scale")*(back?1.04:1);Vec3 velocity=vector(e.view(),"Velocity"),direction=velocity.normalize();double offset=scale*((e.diameter()*16-54)/90+1.5)*size[0]/90d*15/16;
+        double scale=e.view().getFloat("Scale")*(back?1.04:1)*e.rangeScale();Vec3 velocity=vector(e.view(),"Velocity"),direction=velocity.normalize();double offset=scale*((e.diameter()/e.rangeScale()*16-54)/90+1.5)*size[0]/90d*15/16;
         Vec3 at=e.getPosition(partial).add(direction.scale(offset));var face=NativeSprites.billboard();double angle=Math.atan2(velocity.dot(face.right()),velocity.dot(face.forward()));
         ArkFxDraw.sprite(texture,at,face,angle,scale,scale,size[0]/2d,h/2d,new float[]{1,1,1,1},ArkFxDraw.Blend.ALPHA,0,(e.age()/5%frames)*h,size[0],h);
     }

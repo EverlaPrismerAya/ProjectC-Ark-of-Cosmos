@@ -31,6 +31,7 @@ public final class GalaxiaEntity extends Entity {
     private AttackFrame frame=new AttackFrame(new Vec3(0,0,1),new Vec3(1,0,0));
     private ItemStack weapon=ItemStack.EMPTY;
     private GalaxiaEntity wheel;
+    private HomingAttributes tracking=new HomingAttributes(1,1);
     private LivingEntity target;
     private final Map<UUID,Integer> immunity=new HashMap<>();
     private boolean directFire=true,dashing,hasMadeSound;
@@ -52,7 +53,7 @@ public final class GalaxiaEntity extends Entity {
     private static GalaxiaEntity create(LivingEntity p,int kind,int mode,Vec3 at,AttackFrame f,float damage,int life) {
         GalaxiaEntity e=new GalaxiaEntity(ArkOfCosmos.GALAXIA_ATTACK.get(),p.level());
         e.ownerUuid=p.getUUID();e.ownerId=p.getId();e.kind=kind;e.mode=mode;e.frame=f;
-        e.direction=f.forward();e.damage=damage;e.left=life;e.weapon=p.getMainHandItem().copy();e.setPos(at);
+        e.direction=f.forward();e.damage=damage;e.left=life;e.weapon=p.getMainHandItem().copy();e.tracking=HomingAttributes.capture(p,e.weapon);e.setPos(at);
         p.level().addFreshEntity(e);return e;
     }
     public static GalaxiaEntity blade(LivingEntity p,int mode) {
@@ -249,10 +250,10 @@ public final class GalaxiaEntity extends Entity {
         GalaxiaEntity b=create(p,BOLT,0,at,frame,damage,life);b.velocity=dir.scale(speed/16);b.scale=size;b.hue=hue;b.homing=homing;b.publish();
     }
     private void boltStep(LivingEntity p) {
-        if(target==null) target=WeaponUser.nearest(p,position(),812/16d);
+        if(target==null) {target=WeaponUser.nearest(p,position(),812/16d);if(target!=null)left=tracking.lock(left);}
         else if(!WeaponUser.canTrack(p,target)) target=null;
         else if(velocity.dot(target.getBoundingBox().getCenter().subtract(position()))>0)
-            velocity=ArkGeometry.turn(velocity,target.getBoundingBox().getCenter().subtract(position()),homing,frame.normal());
+            velocity=ArkGeometry.turn(velocity,target.getBoundingBox().getCenter().subtract(position()),homing*tracking.turnScale,frame.normal());
         Vec3 old=position(),next=old.add(velocity);
         setPos(next);rotation=(float)frame.angle(velocity);
         hitLine(p,old,position(),30/16d*scale,80,damage);

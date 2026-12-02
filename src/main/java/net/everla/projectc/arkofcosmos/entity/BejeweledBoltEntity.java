@@ -22,7 +22,8 @@ public final class BejeweledBoltEntity extends Entity implements OwnableEntity {
     private static final EntityDataAccessor<CompoundTag> VIEW=SynchedEntityData.defineId(BejeweledBoltEntity.class,EntityDataSerializers.COMPOUND_TAG);
     private UUID owner;
     private Vec3 velocity=Vec3.ZERO;
-    private int age,penetration=3,variant;
+    private HomingAttributes tracking=new HomingAttributes(1,1);
+    private int age,penetration=3,variant,lifetime=90;
     private float damage,scale=1;
     private ItemStack weapon=ItemStack.EMPTY;
     private ListTag samples=new ListTag();
@@ -38,9 +39,11 @@ public final class BejeweledBoltEntity extends Entity implements OwnableEntity {
     public ItemStack weapon(){return weapon;}
     public static void cast(Player p,ItemStack stack,float damage){
         AttackFrame frame=AttackFrame.capture(p);int color=p.getRandom().nextInt(7);
-        for(int i=-1;i<=1;i++){
+        int count=Math.max(1,(int)Math.round(3*net.everla.projectc.arkofcosmos.item.SoulMagicWeaponItem.rangeScale(stack,p)));
+        for(int index=0;index<count;index++){
+            double i=index-(count-1)/2d;
             var e=new BejeweledBoltEntity(BejeweledContent.BOLT.get(),p.level());
-            e.owner=p.getUUID();e.variant=color;e.damage=damage;e.weapon=stack.copy();
+            e.owner=p.getUUID();e.variant=color;e.damage=damage;e.weapon=stack.copy();e.tracking=HomingAttributes.capture(p,e.weapon);
             e.getPersistentData().putBoolean("ArkWitchCaptured",true);
             e.getPersistentData().putUUID("ArkWitchOwner",p.getUUID());
             e.setPos(p.getEyePosition());e.velocity=frame.direction(i*Math.PI/40).scale(6*5*1.25/16*(i==0?1.1:1));
@@ -54,7 +57,7 @@ public final class BejeweledBoltEntity extends Entity implements OwnableEntity {
         Player p=getOwner();if(ending||p==null||!p.isAlive()||p.isSpectator()||!level().hasChunkAt(blockPosition())){finish(false);return;}
         samples=new ListTag();
         for(int sub=0;sub<3&&!isRemoved();sub++){
-            if(age>=90){finish(true);break;}
+            if(age>=lifetime){finish(true);break;}
             // Dust.NewDust runs before homing/deceleration in the original AI.
             CompoundTag sample=pointTag(position(),velocity);sample.putInt("Age",age);sample.putFloat("Scale",scale);samples.add(sample);
             home(p);
@@ -72,7 +75,7 @@ public final class BejeweledBoltEntity extends Entity implements OwnableEntity {
                 setPos(position().add(x?-Math.signum(incoming.x)*.0001:0,y?-Math.signum(incoming.y)*.0001:0,z?-Math.signum(incoming.z)*.0001:0));
                 velocity=new Vec3(x?-incoming.x*.8:incoming.x,y?-incoming.y*.8:incoming.y,z?-incoming.z*.8:incoming.z);
                 LivingEntity target=nearest(p,150);
-                if(target!=null)velocity=target.getBoundingBox().getCenter().subtract(position()).normalize().scale(incoming.length()*.8);
+                if(target!=null){lifetime=age+tracking.lock(lifetime-age);velocity=target.getBoundingBox().getCenter().subtract(position()).normalize().scale(incoming.length()*.8);}
                 trail.clear();
                 if(--penetration<=0){finish(true);break;}
                 sound(BejeweledContent.HIT.get());
@@ -91,7 +94,7 @@ public final class BejeweledBoltEntity extends Entity implements OwnableEntity {
             }
             if(!bounced){trail.addFirst(from);while(trail.size()>5)trail.removeLast();}
             age++;
-            if(!isRemoved()&&age>=90)finish(true,age-1);
+            if(!isRemoved()&&age>=lifetime)finish(true,age-1);
         }
         if(!isRemoved()){publish(samples);visual(false);}
     }
@@ -101,14 +104,15 @@ public final class BejeweledBoltEntity extends Entity implements OwnableEntity {
     }
     private void home(Player p){
         var target=nearest(p,1000/16d);if(target==null)return;
+        lifetime=age+tracking.lock(lifetime-age);
         Vec3 delta=target.getBoundingBox().getCenter().subtract(position());double distance=delta.length()*16,speed=velocity.length()*16;
         if(speed<16)velocity=velocity.add(velocity.normalize().scale(.1/16)).scale(1.1);
         double turn=(Math.max(0,Math.min(1,1-distance/1000))*.1+.01);
         if(speed<16)turn=(turn+.05)*remap(speed,1,3,10,1);
         turn*=remap(speed,30,40,1,0);
         Vec3 unit=velocity.normalize(),desired=delta.normalize();double angle=Math.acos(Math.max(-1,Math.min(1,unit.dot(desired))));
-        if(angle>1e-7){Vec3 tangent=desired.subtract(unit.scale(unit.dot(desired))).normalize();if(tangent.lengthSqr()<1e-8)tangent=unit.cross(Math.abs(unit.y)<.9?new Vec3(0,1,0):new Vec3(1,0,0)).normalize();double step=Math.min(angle,turn);velocity=unit.scale(Math.cos(step)).add(tangent.scale(Math.sin(step))).scale(velocity.length());}
-        velocity=velocity.lerp(delta.normalize().scale(Math.min(delta.length(),1)),remap(distance,150,0,0,.2));
+        if(angle>1e-7){Vec3 tangent=desired.subtract(unit.scale(unit.dot(desired))).normalize();if(tangent.lengthSqr()<1e-8)tangent=unit.cross(Math.abs(unit.y)<.9?new Vec3(0,1,0):new Vec3(1,0,0)).normalize();double step=Math.min(angle,turn*tracking.turnScale);velocity=unit.scale(Math.cos(step)).add(tangent.scale(Math.sin(step))).scale(velocity.length());}
+        velocity=tracking.blend(velocity,delta.normalize().scale(Math.min(delta.length(),1)),remap(distance,150,0,0,.2));
     }
     public static double remap(double v,double a,double b,double c,double d){return c+(d-c)*Math.max(0,Math.min(1,(v-a)/(b-a)));}
     private boolean hit(Player p,LivingEntity target,float amount,double knockback){

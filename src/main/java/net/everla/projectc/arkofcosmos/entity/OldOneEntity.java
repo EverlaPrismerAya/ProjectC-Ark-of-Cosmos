@@ -37,6 +37,7 @@ public final class OldOneEntity extends Entity {
     private UUID ownerUuid;
     private long startTick;
     private long expiresAt=Long.MIN_VALUE;
+    private HomingAttributes tracking=new HomingAttributes(1,1);
     private int ownerId,age,updates,left,penetrate,alpha,animationFrame,tileDelay=120,targetId=-1,parentId=-1,solarWidth=8,sourceStep;
     private Kind kind=Kind.SWORD;
     private boolean ended,finishing,nebulaSpiral,tileCollide,friendly=true,pulse,waterWet,lavaWet,blockEnd;
@@ -50,7 +51,7 @@ public final class OldOneEntity extends Entity {
     public static OldOneEntity orb(Player p,Vec3 at,Vec3 speed,AttackFrame f,int parameter){return spawn(p,Kind.ORB,at,speed,f,parameter,-1,-1);}
     private static OldOneEntity spawn(Player p,Kind k,Vec3 at,Vec3 speed,AttackFrame f,float parameter,int target,int parent){
         if(k==Kind.SWORD)at=swordHilt(p);
-        OldOneEntity e=new OldOneEntity(ArkOfCosmos.OLD_ONE_ATTACK.get(),p.level());e.ownerUuid=p.getUUID();e.ownerId=p.getId();e.kind=k;e.weapon=p.getMainHandItem().copy();
+        OldOneEntity e=new OldOneEntity(ArkOfCosmos.OLD_ONE_ATTACK.get(),p.level());e.ownerUuid=p.getUUID();e.ownerId=p.getId();e.kind=k;e.weapon=p.getMainHandItem().copy();e.tracking=HomingAttributes.capture(p,e.weapon);
         e.startTick=p.level().getGameTime();
         e.frame=f;e.velocity=speed;e.setDeltaMovement(speed);e.setPos(at);e.spawn=at;e.ai1=parameter;e.targetId=target;e.parentId=parent;e.defaults();
         e.publish();p.level().addFreshEntity(e);return e;
@@ -114,7 +115,14 @@ public final class OldOneEntity extends Entity {
     }
     private static double manhattan(Vec3 a,Vec3 b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+Math.abs(a.z-b.z);}
     private boolean clear(Vec3 a,Vec3 b){return level().clip(new ClipContext(a,b,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this)).getType()==HitResult.Type.MISS;}
-    private void steer(LivingEntity t,double speed,double inertia){if(t!=null)velocity=velocity.scale(inertia).add(t.getBoundingBox().getCenter().subtract(position()).normalize().scale(speed/16)).scale(1/(inertia+1));}
+    private void lockLifetime(){
+        int previous=left;left=tracking.lock(left);
+        int updatesPerTick=3*updatesPerFrame();
+        expiresAt+=(left-previous+updatesPerTick-1)/updatesPerTick;
+    }
+    private void steer(LivingEntity t,double speed,double inertia){
+        if(t!=null){lockLifetime();velocity=tracking.blend(velocity,t.getBoundingBox().getCenter().subtract(position()).normalize().scale(speed/16),1/(inertia+1));}
+    }
     private double vx(){return velocity.dot(frame.forward())*16;}
     private double vy(){return velocity.dot(frame.right())*16;}
     private void rotateWithVelocity(double offset){rotation=(float)(frame.angle(velocity)+offset);}
@@ -166,8 +174,8 @@ public final class OldOneEntity extends Entity {
             case MUSHROOM->{velocity=velocity.scale(.8);rotation+=.2f;alpha+=4;if(alpha>=255)finish(true);}
             case FLAIRON_BUBBLE->{
                 if(ai0==0){LivingEntity t=nearest(p,500,true,false);targetId=t==null?-1:t.getId();ai0=t==null?-15:1;
-                    if(t!=null){Vec3 jitter=frame.forward().scale((random.nextInt(201)-100)/16d).add(frame.right().scale((random.nextInt(201)-100)/16d));velocity=velocity.scale(20).add(t.getBoundingBox().getCenter().subtract(position()).add(jitter).normalize().scale((35+random.nextInt(40))/30d/16)).scale(1d/21);}}
-                else if(ai0>0){Entity locked=level().getEntity(targetId);if(locked instanceof LivingEntity t&&ArkCombat.enemy(p,t))velocity=velocity.scale(40).add(locked.getBoundingBox().getCenter().subtract(position()).normalize().scale(12d/16)).scale(1d/41);}else{ai0++;alpha=Math.max(50,alpha-25);velocity=velocity.scale(.95);}
+                    if(t!=null){lockLifetime();Vec3 jitter=frame.forward().scale((random.nextInt(201)-100)/16d).add(frame.right().scale((random.nextInt(201)-100)/16d));velocity=tracking.blend(velocity,t.getBoundingBox().getCenter().subtract(position()).add(jitter).normalize().scale((35+random.nextInt(40))/30d/16),1d/21);}}
+                else if(ai0>0){Entity locked=level().getEntity(targetId);if(locked instanceof LivingEntity t&&ArkCombat.enemy(p,t))steer(t,12,40);}else{ai0++;alpha=Math.max(50,alpha-25);velocity=velocity.scale(.95);}
                 if(ai1==0)ai1=(80+random.nextInt(41))/100f;scale=ai1;
             }
             case RAINBOW_CRYSTAL->{
@@ -259,7 +267,7 @@ public final class OldOneEntity extends Entity {
     }
     private void derive(Player p,LivingEntity t,OldOneEnvironment.Zone z){
         Kind next=switch(z){case ASTRAL->Kind.ASTRAL_STAR;case JUNGLE->Kind.FLOWER_POW;case SNOW->Kind.ICE_BLADE;case BEACH->Kind.FLAIRON_BUBBLE;case CORRUPT->Kind.CURSED_FLAME;case CRIMSON->Kind.ICHOR;case DUNGEON->Kind.WATER_BOLT;case DESERT->Kind.HOLY_ARROW;case MUSHROOM->Kind.MUSHROOM;case HELL->Kind.FIREBALL;case HOLY->Kind.RAINBOW_CRYSTAL;case NEBULA->Kind.NEBULA;case STARDUST->Kind.STARDUST_CELL;case SOLAR->Kind.SOLAR_EXPLOSION;case VORTEX->Kind.VORTEX_ROCKET;case DEFAULT->Kind.TERRARIAN;};
-        OldOneEntity child=spawn(p,next,position(),velocity.scale(next==Kind.FLAIRON_BUBBLE?.25:1),frame,next==Kind.SOLAR_EXPLOSION?.85f+random.nextFloat()*1.15f:0,next==Kind.STARDUST_CELL?t.getId():-1,getId());child.weapon=weapon.copy();
+        OldOneEntity child=spawn(p,next,position(),velocity.scale(next==Kind.FLAIRON_BUBBLE?.25:1),frame,next==Kind.SOLAR_EXPLOSION?.85f+random.nextFloat()*1.15f:0,next==Kind.STARDUST_CELL?t.getId():-1,getId());child.weapon=weapon.copy();child.tracking=HomingAttributes.capture(p,child.weapon);
     }
     public void discardAttack(){finish(false);}
     private void finish(boolean natural){

@@ -1,7 +1,6 @@
 package net.everla.projectc.arkofcosmos.revengeance;
 import net.everla.projectc.arkofcosmos.ArkOfCosmos;
 
-import net.everla.projectc.arkofcosmos.revengeance.RevengeanceModAttributes;
 import net.everla.projectc.arkofcosmos.revengeance.RevengeanceModMobEffects;
 import net.everla.projectc.arkofcosmos.revengeance.RevengeanceModSounds;
 import net.minecraft.server.level.ServerLevel;
@@ -66,9 +65,6 @@ public class AdrenalineSystemHandler {
      * 当128格内有boss实体时开始充能
      */
     public static void handleAdrenalineCharging(Player player) {
-        if (!player.getAttributes().hasAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get())) {
-            return;
-        }
 
         // 如果肾上腺素效果正在激活，不进行充能
         if (player.hasEffect(RevengeanceModMobEffects.ADRENALINE_EFFECT.get())) {
@@ -90,12 +86,12 @@ public class AdrenalineSystemHandler {
 
         // 检查是否有boss在128格范围内
         if (hasBossNearby(player)) {
-            double currentAdrenaline = player.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).getValue();
+            double currentAdrenaline = CombatBoostData.adrenaline(player);
             
             if (currentAdrenaline < config("required_charge")) {
                 // 充能
                 double newValue = Math.min(config("required_charge"), currentAdrenaline + (config("required_charge") / config("charge_ticks")));
-                player.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).setBaseValue(newValue);
+                CombatBoostData.setAdrenaline(player, newValue);
             } else {
                 // 已充满，持续给予抗性提升2效果
                 giveResistanceEffect(player);
@@ -108,9 +104,6 @@ public class AdrenalineSystemHandler {
      * 当没有boss在附近时持续损失
      */
     public static void handleAdrenalineDecay(Player player) {
-        if (!player.getAttributes().hasAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get())) {
-            return;
-        }
 
         // 如果有肾上腺素效果激活，不进行自然损失
         if (player.hasEffect(RevengeanceModMobEffects.ADRENALINE_EFFECT.get())) {
@@ -122,11 +115,11 @@ public class AdrenalineSystemHandler {
             return;
         }
 
-        double currentAdrenaline = player.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).getValue();
+        double currentAdrenaline = CombatBoostData.adrenaline(player);
         
         if (currentAdrenaline > 0) {
             double newValue = Math.max(0, currentAdrenaline - (config("required_charge") / config("decay_ticks")));
-            player.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).setBaseValue(newValue);
+            CombatBoostData.setAdrenaline(player, newValue);
             
             // 重置充满音效标记
             if (newValue < config("required_charge")) {
@@ -140,18 +133,15 @@ public class AdrenalineSystemHandler {
      * 100刻内从满值逐渐减少至0
      */
     public static void handleAdrenalineConsumption(Player player) {
-        if (!player.getAttributes().hasAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get())) {
-            return;
-        }
 
         if (player.hasEffect(RevengeanceModMobEffects.ADRENALINE_EFFECT.get())) {
-            double currentAdrenaline = player.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).getValue();
+            double currentAdrenaline = CombatBoostData.adrenaline(player);
             
             if (currentAdrenaline > 0) {
                 // 100刻内均匀消耗完所有肾上腺素
                 double consumptionRate = currentAdrenaline / Math.max(1, player.getEffect(RevengeanceModMobEffects.ADRENALINE_EFFECT.get()).getDuration());
                 double newValue = Math.max(0, currentAdrenaline - consumptionRate);
-                player.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).setBaseValue(newValue);
+                CombatBoostData.setAdrenaline(player, newValue);
             }
         }
     }
@@ -160,11 +150,8 @@ public class AdrenalineSystemHandler {
      * 处理肾上腺素满值时的效果
      */
     public static void handleAdrenalineFullEffect(Player player) {
-        if (!player.getAttributes().hasAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get())) {
-            return;
-        }
 
-        double currentAdrenaline = player.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).getValue();
+        double currentAdrenaline = CombatBoostData.adrenaline(player);
         
         // 如果肾上腺素已满且有boss在附近
         if (currentAdrenaline >= config("required_charge") && hasBossNearby(player)) {
@@ -176,11 +163,8 @@ public class AdrenalineSystemHandler {
      * 处理肾上腺素充满音效
      */
     public static void handleAdrenalineFullSound(Player player) {
-        if (!player.getAttributes().hasAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get())) {
-            return;
-        }
 
-        double currentAdrenaline = player.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).getValue();
+        double currentAdrenaline = CombatBoostData.adrenaline(player);
         boolean soundPlayed = player.getPersistentData().getBoolean("adrenalineFullSoundPlayed");
 
         if (currentAdrenaline >= config("required_charge") && !soundPlayed) {
@@ -197,11 +181,8 @@ public class AdrenalineSystemHandler {
      * 激活肾上腺素效果
      */
     public static void activateAdrenaline(Player player) {
-        if (!player.getAttributes().hasAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get())) {
-            return;
-        }
 
-        double currentAdrenaline = player.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).getValue();
+        double currentAdrenaline = CombatBoostData.adrenaline(player);
         
         // 检查是否已满且没有激活效果
         if (currentAdrenaline >= config("required_charge") && !player.hasEffect(RevengeanceModMobEffects.ADRENALINE_EFFECT.get())) {
@@ -225,22 +206,19 @@ public class AdrenalineSystemHandler {
     /** Shared by native hurt events and Ark's direct health settlement (which bypasses those events). */
     public static void handleAdrenalineLossOnHurt(Player player, float damage) {
         if (player.level().isClientSide() || !Float.isFinite(damage) || damage <= 0) return;
-        if (!player.getAttributes().hasAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get())) {
-            return;
-        }
 
         // 暂停充能1秒
         long currentTime = player.level().getLevelData().getGameTime();
         hurtPauseTime.put(player.getUUID(), currentTime + (long)config("hurt_pause_ticks")); // 20刻 = 1秒
 
-        double currentAdrenaline = player.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).getValue();
+        double currentAdrenaline = CombatBoostData.adrenaline(player);
         if (currentAdrenaline <= 0) {
             return;
         }
 
         // 检查肾上腺素是否已满，如果满了则损失全部
         if (currentAdrenaline >= config("required_charge")) {
-            player.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).setBaseValue(0);
+            CombatBoostData.setAdrenaline(player, 0);
             
             // 重置充满音效标记
             player.getPersistentData().putBoolean("adrenalineFullSoundPlayed", false);
@@ -275,7 +253,7 @@ public class AdrenalineSystemHandler {
 
         if (lossAmount > 0) {
             double newValue = Math.max(0, currentAdrenaline - lossAmount);
-            player.getAttribute(RevengeanceModAttributes.ADRENALINE_LEVEL.get()).setBaseValue(newValue);
+            CombatBoostData.setAdrenaline(player, newValue);
             
             // 重置充满音效标记
             player.getPersistentData().putBoolean("adrenalineFullSoundPlayed", false);

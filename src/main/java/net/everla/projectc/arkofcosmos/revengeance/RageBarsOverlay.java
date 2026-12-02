@@ -1,14 +1,12 @@
 package net.everla.projectc.arkofcosmos.revengeance;
 
 import net.everla.projectc.arkofcosmos.ArkOfCosmos;
-import net.everla.projectc.arkofcosmos.revengeance.RevengeanceModAttributes;
 import net.everla.projectc.arkofcosmos.revengeance.RevengeanceModMobEffects;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -91,9 +89,8 @@ public class RageBarsOverlay {
 		Player player = mc.player;
 		if (player == null || mc.options.hideGui || player.isSpectator()) return;
 
-		AttributeMap attributes = player.getAttributes();
-		double worldRage = attributes.getValue(RevengeanceModAttributes.RAGE_LEVEL.get());
-		double worldAdren = attributes.getValue(RevengeanceModAttributes.ADRENALINE_LEVEL.get());
+		double worldRage = CombatBoostData.rage(player);
+		double worldAdren = CombatBoostData.adrenaline(player);
 
 		double maxRage = net.everla.projectc.arkofcosmos.ProjectCCommonConfig.boost("rage","required_charge");
 		double maxAdrenaline = net.everla.projectc.arkofcosmos.ProjectCCommonConfig.boost("adrenaline","required_charge");

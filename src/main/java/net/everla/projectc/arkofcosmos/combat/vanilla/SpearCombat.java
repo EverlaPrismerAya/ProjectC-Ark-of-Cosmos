@@ -16,13 +16,14 @@ import net.minecraft.world.phys.*;
 public final class SpearCombat {
     private static final Map<LivingEntity,State> STATES=new WeakHashMap<>();
     private static final class State {
-        Vec3 position,motion=Vec3.ZERO;int tick,sequence;long lastJab=Long.MIN_VALUE;
+        Vec3 position,motion=Vec3.ZERO;int tick,sequence;long lastJab=Long.MIN_VALUE,jabReadyAt;
         final Map<Integer,Integer> contacts=new HashMap<>();
     }
     public static void track(LivingEntity e) {
         State s=STATES.computeIfAbsent(e,k->new State());
         if(s.position!=null) s.motion=e.position().subtract(s.position);
         s.position=e.position();s.tick=e.tickCount;
+        if(e instanceof Player&&!(e.getMainHandItem().getItem() instanceof SpearItem))s.jabReadyAt=0;
         if(!e.isUsingItem()||!(e.getUseItem().getItem() instanceof SpearItem))s.contacts.clear();
     }
     public static Vec3 motion(Entity e) {
@@ -70,7 +71,9 @@ public final class SpearCombat {
         if(attacker.level().isClientSide||!attacker.isAlive()||attacker.isSpectator()||!(attacker.getMainHandItem().getItem() instanceof SpearItem spear))return false;
         State s=STATES.computeIfAbsent(attacker,k->new State());long now=attacker.level().getGameTime();
         if(!(attacker instanceof Player)&&s.lastJab!=Long.MIN_VALUE&&now-s.lastJab<(int)(spear.material.duration()*20))return false;
-        if(attacker instanceof Player player&&player.getAttackStrengthScale(0)<1)return false;
+        if(attacker instanceof Player&&now<s.jabReadyAt)return false;
+        // Freeze the deadline at attack time; other mods cannot refill or reset this cooldown.
+        if(attacker instanceof Player player)s.jabReadyAt=now+Math.max(1,Mth.ceil(player.getCurrentItemAttackStrengthDelay()));
         s.lastJab=now;ItemStack stack=attacker.getMainHandItem();
         float damage=(float)attacker.getAttributeValue(Attributes.ATTACK_DAMAGE);
         for(Entity target:targets(attacker,false))stab(attacker,target,stack,damage,true,true,false);

@@ -20,7 +20,7 @@ import net.minecraftforge.api.distmarker.Dist;
 public final class ArkNetwork {
     private ArkNetwork() {}
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath(ArkOfCosmos.MOD_ID, "input"), () -> "8", "8"::equals, "8"::equals);
+            ResourceLocation.fromNamespaceAndPath(ArkOfCosmos.MOD_ID, "input"), () -> "9", "9"::equals, "9"::equals);
     private record CommonConfig(CompoundTag data) {}
     public static void commonConfig(net.minecraft.server.level.ServerPlayer player,CompoundTag data) {
         CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new CommonConfig(data));
@@ -53,7 +53,18 @@ public final class ArkNetwork {
     public static void brokenBiome(boolean left,int slot,int mode){CHANNEL.sendToServer(new BrokenBiomeInput(left,slot,mode));}
     private record CombatBoost(boolean rage, boolean adrenaline) {}
     public static void combatBoost(boolean rage, boolean adrenaline) { CHANNEL.sendToServer(new CombatBoost(rage, adrenaline)); }
+    private record CombatMeters(double rage, double adrenaline) {}
+    public static void combatMeters(net.minecraft.server.level.ServerPlayer player, double rage, double adrenaline) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new CombatMeters(rage, adrenaline));
+    }
     public static void register() {
+        CHANNEL.messageBuilder(CombatMeters.class,13,NetworkDirection.PLAY_TO_CLIENT)
+            .encoder((p,b)->{b.writeDouble(p.rage());b.writeDouble(p.adrenaline());})
+            .decoder(b->new CombatMeters(b.readDouble(),b.readDouble()))
+            .consumerMainThread((p,c)->DistExecutor.unsafeRunWhenOn(Dist.CLIENT,()->()->{
+                var player=net.minecraft.client.Minecraft.getInstance().player;
+                if(player!=null) net.everla.projectc.arkofcosmos.revengeance.CombatBoostData.receive(player,p.rage(),p.adrenaline());
+            })).add();
         CHANNEL.messageBuilder(CombatBoost.class,12,NetworkDirection.PLAY_TO_SERVER)
             .encoder((p,b)->{b.writeBoolean(p.rage());b.writeBoolean(p.adrenaline());})
             .decoder(b->new CombatBoost(b.readBoolean(),b.readBoolean()))
