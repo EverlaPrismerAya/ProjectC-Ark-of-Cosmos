@@ -60,7 +60,7 @@ public final class SiriusClient {
         @SubscribeEvent public static void siriusDecorations(RegisterItemDecorationsEvent e) {
             e.register(ArkOfCosmos.SIRIUS.get(),(g,font,stack,x,y)->{
                 var p=Minecraft.getInstance().player;if(p==null)return false;
-                int[] values={Math.round(13f*SiriusShield.cooldown(p)/300),Math.round(13f*SiriusShield.time(p)/160),Math.round(13f*SiriusShield.capacity(p)/(float)Math.max(.001,net.everla.projectc.arkofcosmos.ProjectCCommonConfig.value("weapons.sirius.shield_capacity")))};
+                int[] values={Math.round(13f*SiriusShield.cooldown(p)/300),Math.round(13f*SiriusShield.time(p)/160),Math.round(13f*SiriusShield.capacity(p)/Math.max(.001f,SiriusShield.maximumCapacity(p)))};
                 int[] colors={0xFFFF9A2E,0xFF55CCFF,0xFF3266FF};
                 for(int i=0;i<3;i++)if(values[i]>0){int row=y+10+i*2;g.fill(x+2,row,x+15,row+2,0xFF000000);g.fill(x+2,row,x+2+Math.min(13,values[i]),row+1,colors[i]);}
                 return false;

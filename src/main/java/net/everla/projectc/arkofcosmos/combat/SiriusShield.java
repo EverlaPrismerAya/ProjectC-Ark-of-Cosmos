@@ -13,11 +13,13 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=ArkOfCosmos.MOD_ID)
 public final class SiriusShield {
     private static final EntityDataAccessor<Float> CAPACITY=ArkDamage.SIRIUS_CAPACITY;
+    private static final EntityDataAccessor<Float> MAX_CAPACITY=ArkDamage.SIRIUS_MAX_CAPACITY;
     private static final EntityDataAccessor<Integer> TIME=ArkDamage.SIRIUS_TIME;
     private static final EntityDataAccessor<Integer> COOLDOWN=ArkDamage.SIRIUS_COOLDOWN;
     private static final EntityDataAccessor<Integer> HIT=ArkDamage.SIRIUS_HIT;
-    public static void define(LivingEntity e) { var d=e.getEntityData();d.define(CAPACITY,0f);d.define(TIME,0);d.define(COOLDOWN,0);d.define(HIT,0); }
+    public static void define(LivingEntity e) { var d=e.getEntityData();d.define(CAPACITY,0f);d.define(MAX_CAPACITY,0f);d.define(TIME,0);d.define(COOLDOWN,0);d.define(HIT,0); }
     public static float capacity(Player p) { return p.getEntityData().get(CAPACITY); }
+    public static float maximumCapacity(Player p) { return p.getEntityData().get(MAX_CAPACITY); }
     public static int time(Player p) { return p.getEntityData().get(TIME); }
     public static int cooldown(Player p) { return p.getEntityData().get(COOLDOWN); }
     public static int flash(Player p) { return p.getEntityData().get(HIT); }
@@ -28,7 +30,10 @@ public final class SiriusShield {
         p.getPersistentData().putBoolean("SiriusPressed",pressed);
         if(!pressed||previous||!holding(p)||!p.isAlive()||p.isSpectator()||cooldown(p)>0)return;
         p.stopUsingItem();
-        p.getEntityData().set(CAPACITY,(float)ProjectCCommonConfig.value("weapons.sirius.shield_capacity"));
+        float capacity=(float)(ProjectCCommonConfig.value("weapons.sirius.shield_capacity")
+                +ProjectCCommonConfig.value("weapons.sirius.shield_max_health_ratio")*p.getMaxHealth());
+        p.getEntityData().set(MAX_CAPACITY,capacity);
+        p.getEntityData().set(CAPACITY,capacity);
         p.getEntityData().set(TIME,160);p.getEntityData().set(COOLDOWN,300);p.getPersistentData().putInt("SiriusCooldown",300);
     }
     /** Returns overflow after this shield; used once by each damage authority. */

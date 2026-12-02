@@ -41,6 +41,7 @@ public final class ArkDamage {
     static final EntityDataAccessor<Integer> SIRIUS_TIME=SynchedEntityData.defineId(LivingEntity.class,EntityDataSerializers.INT);
     static final EntityDataAccessor<Integer> SIRIUS_COOLDOWN=SynchedEntityData.defineId(LivingEntity.class,EntityDataSerializers.INT);
     static final EntityDataAccessor<Integer> SIRIUS_HIT=SynchedEntityData.defineId(LivingEntity.class,EntityDataSerializers.INT);
+    static final EntityDataAccessor<Float> SIRIUS_MAX_CAPACITY=SynchedEntityData.defineId(LivingEntity.class,EntityDataSerializers.FLOAT);
     private static final MethodHandle DIE = method(LivingEntity.class, "m_6667_", DamageSource.class, true);
     private static final MethodHandle PLAYER_DIE = method(ServerPlayer.class, "m_6667_", DamageSource.class, true);
     private static final MethodHandle REMOVE = method(Entity.class, "m_142687_", Entity.RemovalReason.class, true);
