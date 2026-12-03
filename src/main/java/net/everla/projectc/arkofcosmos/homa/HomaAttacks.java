@@ -2,6 +2,7 @@ package net.everla.projectc.arkofcosmos.homa;
 
 import java.util.*;
 import net.everla.projectc.arkofcosmos.*;
+import net.everla.projectc.arkofcosmos.combat.ArkDamage;
 import net.everla.projectc.arkofcosmos.combat.WeaponUser;
 import net.everla.projectc.arkofcosmos.network.ArkNetwork;
 import net.everla.projectc.arkofcosmos.util.AttackFrame;
@@ -109,13 +110,8 @@ public final class HomaAttacks {
     private static void damage(ServerPlayer p, State s, LivingEntity t, double multiplier,boolean opener) {
         if (!s.hit.add(t.getId())) return;
         HomaCombat.updateAttributes(p);
-        int invulnerability = t.invulnerableTime;
-        boolean success;
         float before = t.getHealth() + t.getAbsorptionAmount();
-        try {
-            t.invulnerableTime = 0;
-            success = HomaReactions.strike(p,t,(float)Math.min(Float.MAX_VALUE,p.getAttributeValue(Attributes.ATTACK_DAMAGE)*multiplier),opener);
-        } finally { t.invulnerableTime = Math.max(invulnerability, t.invulnerableTime); }
+        boolean success = HomaReactions.strike(p,t,(float)Math.min(Float.MAX_VALUE,p.getAttributeValue(Attributes.ATTACK_DAMAGE)*multiplier),opener);
         if (success && t.getHealth() + t.getAbsorptionAmount() < before && !s.credited) {
             s.credited = true; p.getPersistentData().putInt(HomaRules.ENERGY, Math.min(60, energy(p) + 7));
         }
@@ -215,7 +211,7 @@ public final class HomaAttacks {
         if (damage > 0 && e.getDamageMultiplier() > 0 && !p.getAbilities().flying
                 && !p.getType().is(net.minecraft.tags.EntityTypeTags.FALL_DAMAGE_IMMUNE)
                 && !p.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)
-                && !p.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION)) p.hurt(p.damageSources().fall(), damage);
+                && !p.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION)) ArkDamage.hurt(p,p.damageSources().fall(), damage);
     }
     public static boolean invulnerable(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
         if (!(entity instanceof Player p)) return false;

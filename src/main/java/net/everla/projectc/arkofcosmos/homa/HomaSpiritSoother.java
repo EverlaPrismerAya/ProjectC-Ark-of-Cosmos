@@ -29,7 +29,7 @@ public final class HomaSpiritSoother {
         int hits = 0;
         for (var target : level.getEntitiesOfClass(LivingEntity.class, bounds, entity -> HomaCombat.canHit(player, entity))) {
             double dx = target.getX() - at.x, dz = target.getZ() - at.z;
-            if (dx * dx + dz * dz <= radius * radius && target.hurt(level.damageSources().playerAttack(player), damage)) {
+            if (dx * dx + dz * dz <= radius * radius && HomaReactions.strike(player,target,damage,false)) {
                 hits++;
                 HomaCombat.applyBlossom(player, target, 200);
             }

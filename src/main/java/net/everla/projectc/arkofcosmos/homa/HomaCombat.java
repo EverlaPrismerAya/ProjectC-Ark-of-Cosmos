@@ -2,6 +2,7 @@ package net.everla.projectc.arkofcosmos.homa;
 
 import java.util.UUID;
 import net.everla.projectc.arkofcosmos.*;
+import net.everla.projectc.arkofcosmos.combat.ArkDamage;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -55,7 +56,7 @@ public final class HomaCombat {
     }
 
     public static boolean canHit(Player player, LivingEntity target) {
-        return target != player && target.isAlive() && !target.isInvulnerable() && !player.isAlliedTo(target)
+        return target != player && target.isAlive() && !player.isAlliedTo(target)
                 && (!(target instanceof Player other) || player.canHarmPlayer(other));
     }
 
@@ -118,13 +119,7 @@ public final class HomaCombat {
         var owner = level.getEntity(data.getUUID("Owner"));
         if (owner instanceof Player player && !canHit(player, entity)) return;
         var source = owner instanceof Player player ? entity.damageSources().mobAttack(player) : entity.damageSources().generic();
-        int invulnerability = entity.invulnerableTime;
-        try {
-            entity.invulnerableTime = 0;
-            entity.hurt(source, (float)Math.min(damage, Float.MAX_VALUE));
-        } finally {
-            entity.invulnerableTime = invulnerability;
-        }
+        ArkDamage.hurt(entity, source, (float)Math.min(damage, Float.MAX_VALUE));
     }
     private HomaCombat() {}
 }

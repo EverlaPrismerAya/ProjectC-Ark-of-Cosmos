@@ -2,6 +2,7 @@ package net.everla.projectc.arkofcosmos.homa;
 
 import java.util.*;
 import net.everla.projectc.arkofcosmos.ArkOfCosmos;
+import net.everla.projectc.arkofcosmos.combat.ArkDamage;
 import net.everla.projectc.arkofcosmos.combat.OldOneEffects;
 import net.everla.projectc.arkofcosmos.network.ArkNetwork;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +26,7 @@ public final class HomaReactions {
     private static final ThreadLocal<Boolean> SUPPRESS=ThreadLocal.withInitial(()->false);
     public static boolean strike(Player p,LivingEntity t,float damage,boolean opener) {
         boolean previous=SUPPRESS.get();SUPPRESS.set(previous||opener);
-        try {return t.hurt(p.damageSources().playerAttack(p),damage);}
+        try {return ArkDamage.hurt(t,p.damageSources().playerAttack(p),damage);}
         finally {SUPPRESS.set(previous);PENDING.remove(t);}
     }
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void amplify(LivingHurtEvent e) {
@@ -70,9 +71,7 @@ public final class HomaReactions {
             for(var t:b.level.getEntitiesOfClass(LivingEntity.class,new AABB(b.at,b.at).inflate(3),t->HomaCombat.canHit(b.owner,t))) {
                 AABB box=t.getBoundingBox();Vec3 closest=new Vec3(Math.max(box.minX,Math.min(box.maxX,b.at.x)),Math.max(box.minY,Math.min(box.maxY,b.at.y)),Math.max(box.minZ,Math.min(box.maxZ,b.at.z)));
                 if(closest.distanceToSqr(b.at)>9||b.level.clip(new ClipContext(b.at,box.getCenter(),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,b.owner)).getType()!=HitResult.Type.MISS)continue;
-                int immunity=t.invulnerableTime;
-                try {t.invulnerableTime=0;t.hurt(t.damageSources().indirectMagic(b.owner,b.owner),b.damage);}
-                finally {t.invulnerableTime=Math.max(immunity,t.invulnerableTime);}
+                ArkDamage.hurt(t,t.damageSources().indirectMagic(b.owner,b.owner),b.damage);
             }
         }} finally {SUPPRESS.set(previous);}
     }

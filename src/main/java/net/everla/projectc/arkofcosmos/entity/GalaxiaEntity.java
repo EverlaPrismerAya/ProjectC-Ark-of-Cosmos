@@ -351,15 +351,11 @@ public final class GalaxiaEntity extends Entity {
         immunity.put(t.getUUID(),cooldown);
         if(homaBolt && p instanceof Player player) {
             if(!net.everla.projectc.arkofcosmos.homa.HomaCombat.canHit(player,t))return;
-            int previous=t.invulnerableTime;
-            try {
-                t.invulnerableTime=0;
-                if(t.hurt(t.damageSources().indirectMagic(this,p),amount)) {
-                    boolean applied=t.addEffect(new net.minecraft.world.effect.MobEffectInstance(OldOneEffects.Status.WET.effect(),200,0,false,false,true),p);
-                    if(!applied&&!t.hasEffect(OldOneEffects.Status.WET.effect()))
-                        t.getPersistentData().putLong("HomaWetImmuneUntil",level().getGameTime()+200);
-                }
-            } finally {t.invulnerableTime=Math.max(previous,t.invulnerableTime);}
+            if(ArkDamage.hurt(t,t.damageSources().indirectMagic(this,p),amount)) {
+                boolean applied=t.addEffect(new net.minecraft.world.effect.MobEffectInstance(OldOneEffects.Status.WET.effect(),200,0,false,false,true),p);
+                if(!applied&&!t.hasEffect(OldOneEffects.Status.WET.effect()))
+                    t.getPersistentData().putLong("HomaWetImmuneUntil",level().getGameTime()+200);
+            }
             discardAttack();return;
         }
         int fire=weapon.getEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.FIRE_ASPECT);
