@@ -57,6 +57,7 @@
     "compact.goetyAndGoetyRevelation.WitchSoulDebitMixin"
   ],
   "client": [
+    "client.HomaHeldItemMixin",
     "client.ProcedureRainbowFontMixin",
     "client.SatsukiFumoRenderMixin",
     "client.SatsukiArrowParticlesMixin",

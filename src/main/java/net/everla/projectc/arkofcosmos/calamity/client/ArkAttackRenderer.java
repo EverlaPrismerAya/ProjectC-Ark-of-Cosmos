@@ -102,10 +102,7 @@ public final class ArkAttackRenderer extends EntityRenderer<ArkAttackEntity> {
                 if(entity.kind()==ArkAttackEntity.Kind.NEEDLE){
                     Vec3 at=local.add(trailOffset);float time=ArkFxDraw.time();
                     float[] color=ArkEffects.hsl(time*.6,.85);
-                    double ratio=(double)ArkFxDraw.size("sparkle")[1]/ArkFxDraw.size("bloomcircle")[1];
-                    ArkFxDraw.centered("bloomcircle",at,flight,0,4*ratio,4*ratio,ArkEffects.mul(color,.5),ArkFxDraw.Blend.ADDITIVE);
-                    ArkFxDraw.centered("sparkle",at,flight,time*8+Math.PI/4,1.5,1.5,ArkEffects.mul(color,.5),ArkFxDraw.Blend.ADDITIVE);
-                    ArkFxDraw.centered("sparkle",at,flight,time*8,2,2,ArkEffects.WHITE,ArkFxDraw.Blend.ADDITIVE);
+                    ArkEffects.needleHead(at,flight,time,1,color);
                 }
                 Sprite sprite = entity.kind() == ArkAttackEntity.Kind.NEEDLE ? NEEDLE : BOLT;
                 sprite(pose, buffers, flight, local, sprite, Math.PI / 2, scale, scale, sprite.width / 2d, sprite.height / 2d, 1, 15728880);
@@ -135,18 +132,10 @@ public final class ArkAttackRenderer extends EntityRenderer<ArkAttackEntity> {
                     ArkFxDraw.sprite(name,center.add(frame.direction(rotation).scale(10d/16)),frame,angles[i]+Math.PI/4,scale-.2*i/10,scale-.2*i/10,0,132,color,ArkFxDraw.Blend.ALPHA);
                 }
             }
-            if(mode==0&&completion>.5){
-                double offset=-Math.PI/8+Math.PI/8*completion;
-                float[] color=ArkEffects.mul(ArkEffects.hsl((completion-.5)*.3,.6),.5*Math.sin(completion*Math.PI));
-                ArkFxDraw.centered("trientcircularsmear",center,frame,Math.PI+offset,scale*2.3,scale*2.3,color,ArkFxDraw.Blend.ADDITIVE);
-            }
+            if(mode==0)ArkEffects.swingSmear(center,frame,completion,scale,ArkEffects.hsl((completion-.5)*.3,.6),0);
         }
         if(mode==1){
-            double ratio=ArkCurves.swirl((float)completion),intensity=ArkEffects.clamp(Math.sin((ratio-.2)*Math.PI))*.8;
-            // The source creates one smear, then resets Time and updates its transform every AI step.
-            double sourceScale=1.6+Math.sin(ratio*Math.PI)+state.getInt("Charge")/10d*.05;
-            double smearScale=ArkEffects.lerp(2.6,3.5,sourceScale-1.6);
-            ArkFxDraw.centered("circularsmearsmokey",center,frame,rotation+Math.PI/4,smearScale,smearScale,ArkEffects.mul(ArkEffects.CHOCOLATE,intensity),ArkFxDraw.Blend.ADDITIVE);
+            ArkEffects.swirlSmear(center,frame,completion,rotation,state.getInt("Charge"),1,ArkEffects.CHOCOLATE);
         }else if(mode>=2){
             double amount=(mode==3?Math.cos((35-left)/35*Math.PI/2):Math.sin((140-left)/140*Math.PI))*.5;
             float[] color=ArkEffects.mul(ArkEffects.hsl((35-left-17.5)/17.5*.15,.8),amount);

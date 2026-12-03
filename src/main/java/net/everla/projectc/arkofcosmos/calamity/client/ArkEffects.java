@@ -51,7 +51,7 @@ public final class ArkEffects {
     public static double clamp(double x){ return Math.max(0,Math.min(1,x)); }
     static float[] hsl(double h,double l){ return ArkFxDraw.hsl((float)((h%1+1)%1),1,(float)l,1); }
     static Vec3 disk(AttackFrame f,double radius){ return f.direction(random()*Math.PI*2).scale(Math.sqrt(random())*radius/16); }
-    static ArkFxParticle add(ArkFxParticle p){ p.ownerId=emittingOwner; particles.add(p); if(simulating){p.born=phase/3d;frameParticles.add(p);} return p; }
+    static ArkFxParticle add(ArkFxParticle p){ p.ownerId=emittingOwner; p.weaponVisual=weaponEmission; particles.add(p); if(simulating){p.born=phase/3d;frameParticles.add(p);} return p; }
     static ArkFxParticle particle(ArkFxParticle.Type t,Vec3 p,Vec3 v,float[] c,double s,int life,AttackFrame f){ return add(new ArkFxParticle(t,p,v,c,s,life,f)); }
     static void smoke(Vec3 p,Vec3 v,float[] c,int life,double s,double opacity,boolean glow,double hue,AttackFrame f){
         ArkFxParticle a=particle(SMOKE,p,v,c,s,life,f); a.opacity=opacity; a.glowing=glow; a.hueShift=hue;
@@ -65,7 +65,113 @@ public final class ArkEffects {
     static void squish(Vec3 p,Vec3 v,float[] c,double squish,double hue,AttackFrame f){
         ArkFxParticle a=particle(SQUISH,p,v,c,range(.3,.6),60,f); a.squish=squish; a.hueShift=hue;
     }
+
+    /** Source colors and probabilities; a null bloom retains the original random HSL bloom. */
+    public record CloudColors(float[] smokeStart,float[] smokeEnd,float[] glow,float[] rareGlow,
+                              float[] spark,float[] alternateSpark,float[] bloom,int glowChance,double hueShift) {}
+    private static final CloudColors SWIRL_COLORS=new CloudColors(BLUE,VIOLET,CHOCOLATE,rgb(255,215,0),
+            rgb(255,127,80),rgb(64,224,208),CHOCOLATE,3,.004);
+    private static final CloudColors THROW_COLORS=new CloudColors(BLUE,VIOLET,CHOCOLATE,rgb(255,215,0),WHITE,null,null,3,.004);
+
+    /** The Ark blade's actual tangential sparks and two smoke passes, called once per blade substep. */
+    public static void bladeCloud(AttackFrame f,Vec3 origin,Vec3 ownerVelocity,double rotation,double scale,
+                                  boolean swirl,double intensity,CloudColors colors,double spatialScale) {
+        double radius=scale*78;
+        if(rng.nextBoolean()) {
+            Vec3 d=disk(f,radius);
+            Vec3 tangent=f.direction(f.angle(d)+(swirl?1:-1)*Math.PI/2).scale(2*(1+d.length()*16/15)/16*spatialScale);
+            float[] sparkColor=colors.alternateSpark!=null&&rng.nextInt(3)==0?colors.alternateSpark:colors.spark;
+            float[] bloom=colors.bloom==null?hsl(random(),.5):mul(colors.bloom,intensity*.8);
+            spark(origin.add(d),ownerVelocity.add(tangent),sparkColor,bloom,(1+d.length()*16/radius)*spatialScale,10,.05,f);
+        }
+        if(rng.nextBoolean())for(double t=swirl?0:.5;t<=1;t+=.5) {
+            Vec3 at=origin.add(f.direction(rotation).scale((swirl?30+50*t:60*t)*scale/16))
+                    .add(f.direction(rotation-Math.PI/2).scale(30*intensity*random()/16*spatialScale));
+            Vec3 speed=f.direction(rotation+(swirl?-Math.PI/2:Math.PI/2)).scale(20*intensity/16*spatialScale).add(ownerVelocity);
+            double opacity=swirl?clamp(intensity*2)*.25:.25;
+            smoke(at,speed,mix(colors.smokeStart,colors.smokeEnd,t),(swirl?6:10)+rng.nextInt(5),intensity*range(2.8,3.1)*spatialScale,opacity+range(0,.2),false,0,f);
+            if(rng.nextInt(colors.glowChance)==0)smoke(at,speed,rng.nextInt(5)==0?colors.rareGlow:colors.glow,
+                    swirl?5:7,intensity*range(2,2.4)*spatialScale,opacity*2.5,true,colors.hueShift,f);
+        }
+    }
+
+    /** Needle/bolt smoke, with the source's lifetime, velocity damping and glow probability. */
+    private static void flightCloud(AttackFrame f,Vec3 at,Vec3 velocity,double scale,boolean needle,
+                                    float[] first,float[] second,float[] glow,double hue,double hueShift) {
+        smoke(at,velocity.scale(.5),mix(first,second,Math.sin(Minecraft.getInstance().level.getGameTime()/20d*6)),
+                needle?30:20,range(.6,1.2)*scale*(needle?.6:1),.28,false,0,f);
+        if(rng.nextInt(3)==0)smoke(at,velocity.scale(.5),glow==null?hsl(needle?random():hue,.7):glow,
+                needle?20:15,range(.4,.7)*scale*(needle?.6:1),.8,true,hueShift,f);
+    }
+
+    public static void weaponCloud(int owner,AttackFrame f,Vec3 at,Vec3 velocity,double rotation,double scale,
+                                    boolean swirl,double intensity,CloudColors colors,boolean flight,double spatialScale) {
+        boolean previous=weaponEmission; weaponEmission=true;
+        try { galaxiaOwner(owner,()->{
+            if(flight) { if(rng.nextBoolean())flightCloud(f,at,velocity,scale,true,colors.smokeStart,colors.smokeEnd,colors.glow,0,colors.hueShift); }
+            else bladeCloud(f,at,velocity,rotation,scale,swirl,intensity,colors,spatialScale);
+        }); } finally { weaponEmission=previous; }
+    }
+
+    /** Cosmetic landing jets reuse Galaxia's sprout particles and the weapon owner cleanup. */
+    public static void weaponImpact(int owner,Vec3 at,AttackFrame ground,double radius,CloudColors colors) {
+        boolean previous=weaponEmission;weaponEmission=true;
+        try { galaxiaOwner(owner,()->{
+            Vec3 up=ground.normal();if(up.y<0)up=up.scale(-1);
+            for(int i=0;i<12;i++) {
+                double angle=i*Math.PI/6;
+                Vec3 radial=ground.direction(angle);
+                AttackFrame vertical=new AttackFrame(up,radial);
+                GalaxiaEffects.eruption(at.add(radial.scale(radius*.65)),up,vertical,
+                        radius*.24,radius*.2,colors.smokeEnd,colors.glow,0,radius*.22);
+            }
+            GalaxiaEffects.eruption(at,up,new AttackFrame(up,ground.right()),radius*.35,radius*.3,
+                    colors.smokeEnd,colors.rareGlow,0,radius*.32);
+        }); } finally { weaponEmission=previous; }
+    }
+
+    public static void weaponNebula(int owner,Vec3 at) {
+        boolean previous=weaponEmission;weaponEmission=true;
+        try {galaxiaOwner(owner,()->{
+            AttackFrame ground=new AttackFrame(new Vec3(0,0,1),new Vec3(1,0,0));
+            CloudColors colors=new CloudColors(rgb(95,45,160),rgb(35,15,80),rgb(130,65,230),rgb(190,125,255),WHITE,rgb(105,215,255),rgb(170,105,255),2,0);
+            for(int i=0;i<24;i++)bladeCloud(ground,at,Vec3.ZERO,i*Math.PI/12,.62,true,1,colors,.62);
+            for(int i=0;i<12;i++) {
+                double angle=i*Math.PI/6;
+                Vec3 radial=ground.direction(angle);
+                GalaxiaEffects.eruption(at,radial,new AttackFrame(radial,new Vec3(0,1,0)),.65,.35,
+                        colors.smokeEnd,colors.rareGlow,0,.12);
+            }
+        });}finally {weaponEmission=previous;}
+    }
+
+    /** Remove only this weapon's particles when its action is interrupted. */
+    public static void clearWeaponParticles(int owner) {
+        particles.removeIf(p->p.ownerId==owner && p.weaponVisual);
+        frameParticles.removeIf(p->p.ownerId==owner && p.weaponVisual);
+    }
+    private static boolean weaponEmission;
+
+    public static void swingSmear(Vec3 center,AttackFrame frame,double completion,double scale,float[] color,double rotationOffset) {
+        if(completion<=.5)return;
+        double offset=-Math.PI/8+Math.PI/8*completion;
+        ArkFxDraw.centered("trientcircularsmear",center,frame,Math.PI+offset+rotationOffset,scale*2.3,scale*2.3,
+                mul(color,.5*Math.sin(completion*Math.PI)),ArkFxDraw.Blend.ADDITIVE);
+    }
+    public static void swirlSmear(Vec3 center,AttackFrame frame,double completion,double rotation,double charge,double spatialScale,float[] color) {
+        double ratio=ArkCurves.swirl((float)completion),intensity=clamp(Math.sin((ratio-.2)*Math.PI))*.8;
+        double sourceScale=1.6+Math.sin(ratio*Math.PI)+charge/10d*.05;
+        double scale=lerp(2.6,3.5,sourceScale-1.6)*spatialScale;
+        ArkFxDraw.centered("circularsmearsmokey",center,frame,rotation+Math.PI/4,scale,scale,mul(color,intensity),ArkFxDraw.Blend.ADDITIVE);
+    }
+    public static void needleHead(Vec3 at,AttackFrame frame,double time,double scale,float[] color) {
+        double ratio=(double)ArkFxDraw.size("sparkle")[1]/ArkFxDraw.size("bloomcircle")[1];
+        ArkFxDraw.centered("bloomcircle",at,frame,0,4*ratio*scale,4*ratio*scale,mul(color,.5),ArkFxDraw.Blend.ADDITIVE);
+        ArkFxDraw.centered("sparkle",at,frame,time*8+Math.PI/4,1.5*scale,1.5*scale,mul(color,.5),ArkFxDraw.Blend.ADDITIVE);
+        ArkFxDraw.centered("sparkle",at,frame,time*8,2*scale,2*scale,mul(WHITE,color[3]),ArkFxDraw.Blend.ADDITIVE);
+    }
     public static void receive(CompoundTag data){
+        if(data.getString("Event").startsWith("homa_")){net.everla.projectc.arkofcosmos.client.homa.HomaAttackVisuals.receive(data);return;}
         if (data.getString("Event").equals("threadripper_hit")) {ThreadripperEffects.receive(data);return;}
         if(data.getString("Event").equals("bejeweled_fx")){net.everla.projectc.arkofcosmos.client.BejeweledEffects.receive(data);return;}
         if(data.getString("Event").equals("satsuki_death_burst")){net.everla.projectc.arkofcosmos.client.SatsukiDeathBurst.receive(data);return;}
@@ -150,6 +256,7 @@ public final class ArkEffects {
         frameParticles.clear();frameParticles.addAll(particles);for(ArkFxParticle p:particles)p.beginFrame();
         simulating=true;
         for(phase=0;phase<3;phase++){
+            net.everla.projectc.arkofcosmos.client.homa.HomaAttackVisuals.tickPhase(mc.level.getGameTime()+(phase+1)/3d);
             GalaxiaEffects.tick(phase);
             CalamitasParticles.tick(phase);
             for(var e:mc.level.entitiesForRendering())if(e instanceof ArkAttackEntity a){live.add(a.getId()); consume(a,phase);}
@@ -193,25 +300,14 @@ public final class ArkEffects {
                 if(mode==0||mode==3)return;
                 if(mode==1)scale=1.6+Math.sin(ArkCurves.swirl((float)completion)*Math.PI)+state.getInt("Charge")/10d*.05;
                 boolean swirl=mode==1; double intensity=swirl?clamp(Math.sin((ArkCurves.swirl((float)completion)-.2)*Math.PI)):.7;
-                Vec3 origin=swirl?center:p; double radius=scale*78;
-                if(rng.nextBoolean()){
-                    Vec3 d=disk(f,radius); Vec3 tangent=f.direction(f.angle(d)+(swirl?1:-1)*Math.PI/2).scale(2*(1+d.length()*16/15)/16);
-                    spark(origin.add(d),ov.add(tangent),swirl?(rng.nextInt(3)==0?rgb(64,224,208):rgb(255,127,80)):WHITE,swirl?mul(CHOCOLATE,intensity*.8):hsl(random(),.5),1+d.length()*16/radius,10,.05,f);
-                }
-                if(rng.nextBoolean())for(double t=swirl?0:.5;t<=1;t+=.5){
-                    Vec3 at=origin.add(f.direction(r).scale((swirl?30+50*t:60*t)*scale/16)).add(f.direction(r-Math.PI/2).scale(30*intensity*random()/16));
-                    Vec3 speed=f.direction(r+(swirl?-Math.PI/2:Math.PI/2)).scale(20*intensity/16).add(ov);
-                    double opacity=swirl?clamp(intensity*2)*.25:.25;
-                    smoke(at,speed,mix(BLUE,VIOLET,t),(swirl?6:10)+rng.nextInt(5),intensity*range(2.8,3.1),opacity+range(0,.2),false,0,f);
-                    if(rng.nextInt(3)==0)smoke(at,speed,rng.nextInt(5)==0?rgb(255,215,0):CHOCOLATE,swirl?5:7,intensity*range(2,2.4),opacity*2.5,true,.004,f);
-                }
+                Vec3 origin=swirl?center:p;
+                bladeCloud(f,origin,ov,r,scale,swirl,intensity,swirl?SWIRL_COLORS:THROW_COLORS,1);
             }
             case NEEDLE,BOLT -> {
                 boolean needle=kind==ArkAttackEntity.Kind.NEEDLE;
                 p=p.subtract(vel); // Terraria AI emits before ShouldUpdatePosition advances the projectile.
                 if(rng.nextBoolean()){
-                    smoke(p,vel.scale(.5),mix(BLUE,VIOLET,Math.sin(time*6)),needle?30:20,range(.6,1.2)*scale*(needle?.6:1),.28,false,0,f);
-                    if(rng.nextInt(3)==0)smoke(p,vel.scale(.5),hsl(needle?random():.55,.7),needle?20:15,range(.4,.7)*scale*(needle?.6:1),.8,true,.05,f);
+                    flightCloud(f,p,vel,scale,needle,BLUE,VIOLET,null,.55,.05);
                 }
                 if(!needle){
                     if(v.head==null){v.head=particle(SPARKLE,p,Vec3.ZERO,WHITE,1.2,2,f);v.head.bloom=ArkFxDraw.hsl(.55f,100,50,1);v.head.bloomScale=3;v.head.spin=.06;}

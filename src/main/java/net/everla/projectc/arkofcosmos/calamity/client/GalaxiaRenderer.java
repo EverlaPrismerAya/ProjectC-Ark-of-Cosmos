@@ -50,9 +50,9 @@ public final class GalaxiaRenderer extends EntityRenderer<GalaxiaEntity> {
                 double age=s.contains("RenderAge")?s.getDouble("RenderAge"):s.getInt("Age");
                 if(visual!=null && !visual.history.isEmpty())for(;i<2;i++){
                     Vec3 at=historyPosition(visual.history,age-1-i);
-                    ArkFxDraw.centered("galaxia_bolt",at,f,r+Math.PI/2,scale,scale,mul(WHITE,(2-i)/2d),ALPHA);
+                    boltSprite(s.getBoolean("Homa"),at,f,r+Math.PI/2,scale,(2-i)/2d);
                 }
-                if(i==0)ArkFxDraw.centered("galaxia_bolt",p,f,r+Math.PI/2,scale,scale,WHITE,ALPHA);
+                if(i==0)boltSprite(s.getBoolean("Homa"),p,f,r+Math.PI/2,scale,1);
             }else if(kind==STAR){
                 double fade=s.getInt("Left")>15?1:s.getInt("Left")/15d;
                 centered("sparkle",p,f,time*10+Math.PI/4,scale*1.5,scale*1.5,mul(WHITE,.5*fade));
@@ -61,6 +61,14 @@ public final class GalaxiaRenderer extends EntityRenderer<GalaxiaEntity> {
             else if(kind==RING)tropicRing(s,f,p,time);
             else if(kind==SLASH)dash(s,f,time);
         });}finally{ArkFxDraw.fadeEye=null;}
+    }
+    private static void boltSprite(boolean homa,Vec3 at,AttackFrame f,double rotation,double scale,double opacity) {
+        if(!homa) {ArkFxDraw.centered("galaxia_bolt",at,f,rotation,scale,scale,mul(WHITE,opacity),ALPHA);return;}
+        int[] size=ArkFxDraw.size("galaxia_bolt");
+        // BasicTint assigns rbg: swap G/B deliberately to recolor the magenta source cyan.
+        var tint=new ArkFxDraw.Tint((float)(.32*opacity),(float)opacity,(float)(.88*opacity),1);
+        ArkFxDraw.sprite("galaxia_bolt",at,f,rotation,scale,scale,size[0]/2d,size[1]/2d,
+                WHITE,ADDITIVE,0,0,size[0],size[1],tint);
     }
     static Vec3 historyPosition(java.util.List<CompoundTag> history,double age){
         CompoundTag newer=history.get(0);

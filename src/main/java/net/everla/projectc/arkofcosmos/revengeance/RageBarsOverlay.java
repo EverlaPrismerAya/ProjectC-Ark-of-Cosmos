@@ -17,6 +17,10 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
 @EventBusSubscriber(modid = ArkOfCosmos.MOD_ID, value = Dist.CLIENT)
 public class RageBarsOverlay {
+    public static void receive(double rage, double adrenaline) {
+        Player player = Minecraft.getInstance().player;
+        if (player != null) CombatBoostData.receive(player, rage, adrenaline);
+    }
 	private static final ResourceLocation RAGE_BAR_BASE = ResourceLocation.tryParse(
 			ArkOfCosmos.MOD_ID + ":textures/screens/rage_bar_base.png");
 	private static final ResourceLocation RAGE_BAR_FILL = ResourceLocation.tryParse(

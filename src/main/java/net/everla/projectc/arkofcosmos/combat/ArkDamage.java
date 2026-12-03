@@ -37,6 +37,11 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 public final class ArkDamage {
     private static final ResourceLocation SEAGULL = ResourceLocation.fromNamespaceAndPath("alexsmobs", "seagull");
     private static final EntityDataAccessor<Float> HEALTH = SynchedEntityData.defineId(LivingEntity.class, EntityDataSerializers.FLOAT);
+    public static final EntityDataAccessor<Float> HOMA_CAPACITY=SynchedEntityData.defineId(LivingEntity.class,EntityDataSerializers.FLOAT);
+    public static final EntityDataAccessor<Float> HOMA_MAX_CAPACITY=SynchedEntityData.defineId(LivingEntity.class,EntityDataSerializers.FLOAT);
+    public static final EntityDataAccessor<Integer> HOMA_TIME=SynchedEntityData.defineId(LivingEntity.class,EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> HOMA_COOLDOWN=SynchedEntityData.defineId(LivingEntity.class,EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> HOMA_HIT=SynchedEntityData.defineId(LivingEntity.class,EntityDataSerializers.INT);
     static final EntityDataAccessor<Float> SIRIUS_CAPACITY=SynchedEntityData.defineId(LivingEntity.class,EntityDataSerializers.FLOAT);
     static final EntityDataAccessor<Integer> SIRIUS_TIME=SynchedEntityData.defineId(LivingEntity.class,EntityDataSerializers.INT);
     static final EntityDataAccessor<Integer> SIRIUS_COOLDOWN=SynchedEntityData.defineId(LivingEntity.class,EntityDataSerializers.INT);
@@ -74,7 +79,7 @@ public final class ArkDamage {
         return entity instanceof Player player && (player.isCreative() || player.isSpectator());
     }
 
-    public static void define(LivingEntity entity) { entity.getEntityData().define(HEALTH, -1f); SiriusShield.define(entity); }
+    public static void define(LivingEntity entity) { entity.getEntityData().define(HEALTH, -1f); SiriusShield.define(entity); net.everla.projectc.arkofcosmos.homa.HomaShield.define(entity); }
     public static boolean isHealthData(EntityDataAccessor<?> key){return key.equals(HEALTH)||key.equals(LivingEntity.DATA_HEALTH_ID);}
     public static boolean authoritative(LivingEntity target){
         return target.getEntityData().hasItem(HEALTH)&&target.getEntityData().get(HEALTH)>=0
@@ -345,6 +350,7 @@ public final class ArkDamage {
 
     /** Shared health bookkeeping only; callers supply already-mitigated damage and death policy. */
     static boolean applyDamage(LivingEntity target, DamageSource source, float amount, boolean bossDamage) {
+        if (net.everla.projectc.arkofcosmos.homa.HomaAttacks.invulnerable(target,source)) return false;
         if (!Float.isFinite(amount) || amount <= 0) return false;
         float before = target.getHealth();
         if (!Float.isFinite(before) || before <= 0) return false;
@@ -354,6 +360,7 @@ public final class ArkDamage {
         if(target instanceof Player player)amount=net.everla.projectc.arkofcosmos.enchant.CurseCombat.incoming(player,amount);
         amount=net.everla.projectc.arkofcosmos.item.ProcedureSwordItem.guardDamage(target,source,amount);
         amount=SiriusShield.absorb(target,amount);
+        amount=net.everla.projectc.arkofcosmos.homa.HomaShield.absorb(target,amount);
         if(amount<=0)return true;
         float after = Math.max(0, before - amount);
         target.getEntityData().set(HEALTH, after);

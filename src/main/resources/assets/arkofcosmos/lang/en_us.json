@@ -407,5 +407,12 @@
   "first_fractal.use": "Hold %s to summon sword-wielding afterimages that intercept nearby enemies.",
   "item.arkofcosmos.bejeweled_staff.controls": "Hold %s to fire three gems of one random color",
   "item.arkofcosmos.sirius": "Sirius",
-  "sirius.description": "Press %s + right-click to invoke Sirius and deploy a shield that absorbs damage"
+  "sirius.description": "Press %s + right-click to invoke Sirius and deploy a shield that absorbs damage",
+  "effect.arkofcosmos.blood_blossom": "Blood Blossom",
+  "effect.arkofcosmos.homa_active": "Guide to Afterlife",
+  "effect.arkofcosmos.homa_passive": "Reckless Cinnabar",
+  "item.arkofcosmos.homa_staff": "Staff of Homa",
+  "item.arkofcosmos.homa_staff.intro": "A vermilion \"firewood staff\" once used in ancient, long-forgotten rites.",
+  "item.arkofcosmos.homa_staff.shift": "Hold SHIFT to read the story.",
+  "item.arkofcosmos.homa_staff.story": "To cleanse all that is unclean with blazing flames, and let filth and fire rise together to the all-embracing heavens:\nIn times of decline, this rite once lit firewood across the land, sending up smoke to seek blessings and drive away evil.\n\nThis blazing rite once flourished in an ancient age of strife.\nFor the obsessions and dreams of silent divine remains would become a clinging miasma of pestilence,\nTaking away both the people who were theirs no longer and the children of humanity who had never been theirs.\n\nIn those days, a healer who saved the dying heard whispers from fires as radiant as dusk,\nAmid the crackle of boiling fat and splitting dry grass.\n\"Only an unbound flame can purify the corruption of this world.\"\n\"Raise the vermilion firewood, and banish every evil.\"\n\nThe healer bore a crimson staff and set alight all that had been tainted.\nThose ensnared by evil karma and calamity, those departed who could not bear their profound sorrow,\nWould become butterflies of ash in the fire, freed from every misfortune and lament of this troubled world.\nAnd the healer who had lit countless pyres was said, in the end, to have become butterfly-like smoke as well.\n\nThough peace and the passing years have consigned this rite to oblivion,\nBefore the majesty of darkness, those with fire in their hearts can still hear it:\n\nThe beguiling dance of fire whispers that only an unbound flame can purify the world..."
 }

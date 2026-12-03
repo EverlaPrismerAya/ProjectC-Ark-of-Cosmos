@@ -33,6 +33,7 @@ public final class ArkNetwork {
             context.enqueueWork(() -> {
                 if (context.getSender() != null) {
                     ArkCombat.input(context.getSender(), this);
+                    net.everla.projectc.arkofcosmos.homa.HomaAttacks.input(context.getSender(), this);
                     net.everla.projectc.arkofcosmos.combat.SiriusShield.input(context.getSender(),right,alt);
                     net.everla.projectc.arkofcosmos.combat.OldOneCombat.input(context.getSender(), this.left());
                     net.everla.projectc.arkofcosmos.combat.ElementsCombat.input(context.getSender(), this);
@@ -61,10 +62,8 @@ public final class ArkNetwork {
         CHANNEL.messageBuilder(CombatMeters.class,13,NetworkDirection.PLAY_TO_CLIENT)
             .encoder((p,b)->{b.writeDouble(p.rage());b.writeDouble(p.adrenaline());})
             .decoder(b->new CombatMeters(b.readDouble(),b.readDouble()))
-            .consumerMainThread((p,c)->DistExecutor.unsafeRunWhenOn(Dist.CLIENT,()->()->{
-                var player=net.minecraft.client.Minecraft.getInstance().player;
-                if(player!=null) net.everla.projectc.arkofcosmos.revengeance.CombatBoostData.receive(player,p.rage(),p.adrenaline());
-            })).add();
+            .consumerMainThread((p,c)->DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                ()->()->net.everla.projectc.arkofcosmos.revengeance.RageBarsOverlay.receive(p.rage(),p.adrenaline()))).add();
         CHANNEL.messageBuilder(CombatBoost.class,12,NetworkDirection.PLAY_TO_SERVER)
             .encoder((p,b)->{b.writeBoolean(p.rage());b.writeBoolean(p.adrenaline());})
             .decoder(b->new CombatBoost(b.readBoolean(),b.readBoolean()))

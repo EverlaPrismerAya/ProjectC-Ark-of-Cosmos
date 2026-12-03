@@ -152,6 +152,7 @@ public final class ArkOfCosmos {
         CalamitasContent.register(bus);
         if(net.minecraftforge.fml.ModList.get().isLoaded("goety")&&net.minecraftforge.fml.ModList.get().isLoaded("goety_revelation"))SatsukiContent.register(bus);
         BejeweledContent.register(bus);
+        HomaContent.register(bus);
         net.everla.projectc.arkofcosmos.enchant.WitchEnchanting.register(bus);
         net.everla.projectc.arkofcosmos.combat.vanilla.VanillaCombat.register(bus);
         ITEMS.register(bus);
@@ -175,6 +176,7 @@ public final class ArkOfCosmos {
     private void addCreativeContents(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.OP_BLOCKS && event.hasPermissions()) event.accept(PROCEDURE_SWORD);
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            event.accept(HomaContent.HOMA_STAFF);
             event.accept(ARK_OF_COSMOS);
             event.accept(ARK_OF_THE_OLD_ONE);
             event.accept(GALAXIA);

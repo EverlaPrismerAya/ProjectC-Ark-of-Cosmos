@@ -20,7 +20,7 @@ final class ArkFxParticle {
     boolean glowing, capped, concave, planeSprite;
     boolean orbAdditive = true, orbCenter = true;
     String texture;
-    boolean noGravity;
+    boolean noGravity, weaponVisual;
     float dustFadeIn;
     int dustTargetId = -1;
     java.util.UUID dustTargetUUID;

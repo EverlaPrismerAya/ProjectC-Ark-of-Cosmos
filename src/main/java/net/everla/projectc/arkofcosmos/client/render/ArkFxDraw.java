@@ -137,7 +137,7 @@ public final class ArkFxDraw {
         };
     }
     public static ResourceLocation id(String name) { return ResourceLocation.fromNamespaceAndPath(ArkOfCosmos.MOD_ID, name); }
-    public static ResourceLocation texture(String name) { return id("textures/" + ((name.startsWith("fx/") || name.startsWith("galaxia/") || name.startsWith("elements/") || name.startsWith("item/") || name.startsWith("entity/") || name.startsWith("misc/")) ? name : "fx/" + name) + ".png"); }
+    public static ResourceLocation texture(String name) { return id("textures/" + ((name.startsWith("fx/") || name.startsWith("galaxia/") || name.startsWith("old_one/") || name.startsWith("elements/") || name.startsWith("item/") || name.startsWith("entity/") || name.startsWith("misc/")) ? name : "fx/" + name) + ".png"); }
     public static int[] size(String name) {
         return sizes.computeIfAbsent(name, key -> SpriteImages.get(texture(key)).size());
     }
@@ -219,12 +219,14 @@ public final class ArkFxDraw {
     }
     /** Supreme Calamitas forcefield, through the same depth/deferred path as the weapons. */
     public static void forcefield(Vec3 at,AttackFrame frame,int phase,float healthRatio,float opacity,float time,boolean postMusicHit,double fixedRadius){
-        if(OculusShaderCompat.defer(()->forcefield(at,frame,phase,healthRatio,opacity,time,postMusicHit,fixedRadius)))return;
+        forcefield(at,frame,phase,healthRatio,opacity,time,postMusicHit,fixedRadius,new float[]{.2f,.95f,1},new float[]{.8f,.65f,1});
+    }
+    public static void forcefield(Vec3 at,AttackFrame frame,int phase,float healthRatio,float opacity,float time,boolean postMusicHit,double fixedRadius,float[] color,float[] edge){
+        if(OculusShaderCompat.defer(()->forcefield(at,frame,phase,healthRatio,opacity,time,postMusicHit,fixedRadius,color,edge)))return;
         begin("supreme_forcefield",Blend.ALPHA,false);
         try{
             RenderSystem.setShaderTexture(1,texture("supreme_noise"));
-            float[] color={.2f,.95f,1};
-            float[] edge={.8f,.65f,1};
+
             forcefieldShader.safeGetUniform("uSupremeSource").set(0f);
             forcefieldShader.safeGetUniform("uColor").set(color[0],color[1],color[2]);
             forcefieldShader.safeGetUniform("uSecondaryColor").set(edge[0],edge[1],edge[2]);

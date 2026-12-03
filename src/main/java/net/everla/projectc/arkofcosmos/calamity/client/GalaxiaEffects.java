@@ -99,7 +99,7 @@ public final class GalaxiaEffects {
             if(v.head==null)v.head=sparkle(p,net.everla.projectc.arkofcosmos.client.render.ArkFxDraw.hsl(s.getFloat("Hue"),100,50,1),1.2,.06,3,f);
             else{renew(v.head);v.head.position=p.add(vel.scale(.5));v.head.scale+=Math.sin(time*6)*.02*scale;}
             if(rng.nextBoolean()){
-                smokeAt(p,vel.scale(.5),midnight,30,range(.6,1.2)*scale,.8,false,0,f);
+                smokeAt(p,vel.scale(.5),s.getBoolean("Homa")?rgb(30,110,165):midnight,30,range(.6,1.2)*scale,.8,false,0,f);
                 if(rng.nextInt(3)==0)smokeAt(p,vel.scale(.5),hsl(s.getFloat("Hue"),.7),20,range(.4,.7)*scale,.8,true,.005,f);
             }
         }else if(kind==STAR){
@@ -177,11 +177,18 @@ public final class GalaxiaEffects {
                 smokeAt(p,velocity,midnight,30,range(.4,1.3)*scale,.8,false,0,surface);
                 if(rng.nextInt(3)==0)smokeAt(p,velocity,rgb(255,0,0),20,range(.1,.7)*scale,.8,true,.01,surface);
             }
-            if(left==2)for(int i=0;i<8;i++){
-                Vec3 at=p.add(dir.scale(range(0,10)/16)),velocity=surface.direction(r-Math.PI/2+range(-Math.PI/2,Math.PI/2)).scale(range(5,15)/16);
-                smokeAt(at,velocity,midnight,30,range(1.6,2.2)*scale,.8,false,0,surface);
-                if(rng.nextInt(3)==0)smokeAt(at,velocity,rgb(255,0,0),20,range(1.4,1.7)*scale,.8,true,.005,surface);
-            }
+            if(left==2)eruption(p,dir,surface,scale,1,midnight,rgb(255,0,0),.005,0);
+        }
+    }
+    /** Source SideSprout explosion; particles only, independent of the damaging sprout entity. */
+    public static void eruption(Vec3 p,Vec3 normal,AttackFrame surface,double scale,double spatial,
+                                float[] smoke,float[] glow,double hueShift,double upwardSpeed) {
+        double r=surface.angle(normal);
+        for(int i=0;i<8;i++) {
+            Vec3 at=p.add(normal.scale(range(0,10)/16*spatial));
+            Vec3 velocity=surface.direction(r-Math.PI/2+range(-Math.PI/2,Math.PI/2)).scale(range(5,15)/16*spatial).add(normal.scale(upwardSpeed));
+            smokeAt(at,velocity,smoke,30,range(1.6,2.2)*scale,.8,false,0,surface);
+            if(rng.nextInt(3)==0)smokeAt(at,velocity,glow,20,range(1.4,1.7)*scale,.8,true,hueShift,surface);
         }
     }
     static AttackFrame surfaceFrame(AttackFrame original,Vec3 normal){

@@ -36,6 +36,7 @@ public final class GalaxiaEntity extends Entity {
     private final Map<UUID,Integer> immunity=new HashMap<>();
     private boolean directFire=true,dashing,hasMadeSound;
     private boolean madeChargeSound;
+    private boolean homaBolt;
     private int chargeSoundCooldown;
     private int ariesChainSwapTimer;
     private int duration;
@@ -67,6 +68,16 @@ public final class GalaxiaEntity extends Entity {
         }
         e.publish();
         return e;
+    }
+    public static void homaVolley(Player p,Vec3 at) {
+        AttackFrame f=AttackFrame.capture(p);
+        for(int i=0;i<3;i++) {
+            double angle=i*Math.PI*2/3;
+            Vec3 radial=f.right().scale(Math.cos(angle)).add(f.right().cross(new Vec3(0,1,0)).scale(Math.sin(angle))).normalize();
+            GalaxiaEntity b=create(p,BOLT,0,at,f,(float)(p.getMaxHealth()*.0877),150);
+            b.homaBolt=true;b.scale=.65f;b.hue=.53f;b.homing=(float)Math.PI/20;
+            b.tracking=new HomingAttributes(1,1);b.velocity=radial.scale(.08);b.publish();
+        }
     }
     public static void ring(LivingEntity p,boolean capricorn) {
         GalaxiaEntity e=create(p,RING,capricorn?1:0,capricorn?WeaponUser.aim(p):p.getBoundingBox().getCenter(),
@@ -250,6 +261,7 @@ public final class GalaxiaEntity extends Entity {
         GalaxiaEntity b=create(p,BOLT,0,at,frame,damage,life);b.velocity=dir.scale(speed/16);b.scale=size;b.hue=hue;b.homing=homing;b.publish();
     }
     private void boltStep(LivingEntity p) {
+        if(homaBolt) { homaBoltStep(p);return; }
         if(target==null) {target=WeaponUser.nearest(p,position(),812/16d);if(target!=null)left=tracking.lock(left);}
         else if(!WeaponUser.canTrack(p,target)) target=null;
         else if(velocity.dot(target.getBoundingBox().getCenter().subtract(position()))>0)
@@ -257,6 +269,27 @@ public final class GalaxiaEntity extends Entity {
         Vec3 old=position(),next=old.add(velocity);
         setPos(next);rotation=(float)frame.angle(velocity);
         hitLine(p,old,position(),30/16d*scale,80,damage);
+    }
+    private void homaBoltStep(LivingEntity p) {
+        if(!(p instanceof Player player)) {discardAttack();return;}
+        if(age>=12) {
+            if(target==null || !WeaponUser.enemy(p,target) || !net.everla.projectc.arkofcosmos.homa.HomaCombat.canHit(player,target))
+                target=level().getEntitiesOfClass(LivingEntity.class,getBoundingBox().inflate(812/16d),
+                        t->net.everla.projectc.arkofcosmos.homa.HomaCombat.canHit(player,t)&&WeaponUser.enemy(p,t)
+                            &&t.getBoundingBox().getCenter().distanceToSqr(position())<=Math.pow(812/16d,2))
+                        .stream().min(Comparator.comparingDouble(t->t.distanceToSqr(this))).orElse(null);
+            if(target!=null) {
+                Vec3 offset=target.getBoundingBox().getCenter().subtract(position());
+                if(velocity.normalize().dot(offset.normalize())>-1+1e-10)
+                    velocity=ArkGeometry.turn(velocity,offset,homing,frame.normal());
+            }
+            velocity=velocity.normalize().scale(Math.min(1.25,velocity.length()+.045));
+        } else velocity=velocity.scale(1.08);
+        Vec3 old=position(),next=old.add(velocity);
+        var block=level().clip(new ClipContext(old,next,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this));
+        if(block.getType()!=HitResult.Type.MISS) {setPos(block.getLocation());discardAttack();return;}
+        setPos(next);rotation=(float)frame.angle(velocity);
+        if(age>=12)hitLine(p,old,next,30/16d*scale,80,damage);
     }
     private void starStep() {
         if(age==0)sound("item90");
@@ -316,6 +349,19 @@ public final class GalaxiaEntity extends Entity {
     private void hit(LivingEntity p,LivingEntity t,int cooldown,float amount) {
         if(isRemoved() || immunity.containsKey(t.getUUID())) return;
         immunity.put(t.getUUID(),cooldown);
+        if(homaBolt && p instanceof Player player) {
+            if(!net.everla.projectc.arkofcosmos.homa.HomaCombat.canHit(player,t))return;
+            int previous=t.invulnerableTime;
+            try {
+                t.invulnerableTime=0;
+                if(t.hurt(t.damageSources().indirectMagic(this,p),amount)) {
+                    boolean applied=t.addEffect(new net.minecraft.world.effect.MobEffectInstance(OldOneEffects.Status.WET.effect(),200,0,false,false,true),p);
+                    if(!applied&&!t.hasEffect(OldOneEffects.Status.WET.effect()))
+                        t.getPersistentData().putLong("HomaWetImmuneUntil",level().getGameTime()+200);
+                }
+            } finally {t.invulnerableTime=Math.max(previous,t.invulnerableTime);}
+            discardAttack();return;
+        }
         int fire=weapon.getEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.FIRE_ASPECT);
         boolean startedFire=amount>0 && fire>0 && !t.isOnFire();
         if(startedFire)t.setSecondsOnFire(1);
@@ -421,7 +467,7 @@ public final class GalaxiaEntity extends Entity {
     }
     private CompoundTag snapshot() {
         CompoundTag s=new CompoundTag();s.putInt("Owner",ownerId);s.putInt("Kind",kind);s.putInt("Mode",mode);s.putInt("State",state);
-        s.putInt("Age",age);s.putInt("Left",left);s.putInt("Charge",charge);s.putFloat("Scale",scale);s.putFloat("Rotation",rotation);s.putFloat("Hue",hue);
+        s.putInt("Age",age);s.putInt("Left",left);s.putInt("Charge",charge);s.putFloat("Scale",scale);s.putFloat("Rotation",rotation);s.putFloat("Hue",hue);s.putBoolean("Homa",homaBolt);
         vector(s,"F",frame.forward());vector(s,"R",frame.right());vector(s,"End",end);vector(s,"Start",start);vector(s,"Direction",direction);
         s.putDouble("Size",sproutSize);vector(s,"Position",position());
         s.putInt("OverCharge",overCharge);s.putBoolean("Dashing",dashing);s.putDouble("Wait",wait);

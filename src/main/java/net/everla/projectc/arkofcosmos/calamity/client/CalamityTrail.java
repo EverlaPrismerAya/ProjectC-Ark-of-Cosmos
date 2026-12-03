@@ -12,13 +12,22 @@ public final class CalamityTrail {
     private CalamityTrail() {}
     /** PrimitiveRenderer.AssignPoints/AssignVertices/AssignIndicesRectangleTrail, including its end samples. */
     public static void trail(Vec3[] source, AttackFrame plane, PoseStack pose, float scale, boolean needle, Vec3 offset) {
-        if(source.length<=4||trailShader==null)return;
-        Matrix4f trailMatrix = new Matrix4f(pose.last().pose());
-        if (OculusShaderCompat.defer(() -> drawTrail(source, plane, trailMatrix, scale, needle, offset))) return;
-        drawTrail(source, plane, trailMatrix, scale, needle, offset);
+        trail(source,plane,pose,scale,needle,offset,Vec3.ZERO,null,null,1);
     }
-
-    private static void drawTrail(Vec3[] source, AttackFrame plane, Matrix4f trailMatrix, float scale, boolean needle, Vec3 offset) {
+    /** World-space variant for weapon trails; the original caller retains its original palette and opacity. */
+    public static void trail(Vec3[] source,AttackFrame plane,PoseStack pose,float scale,boolean needle,Vec3 offset,
+                             Vec3 view,float[] first,float[] second,float opacity) {
+        if(source.length<=4||trailShader==null||opacity<=0)return;
+        Matrix4f trailMatrix=new Matrix4f(pose.last().pose());
+        Vec3 eye=fadeEye;
+        if(OculusShaderCompat.defer(()->drawTrail(source,plane,trailMatrix,scale,needle,offset,view,eye,first,second,opacity)))return;
+        drawTrail(source,plane,trailMatrix,scale,needle,offset,view,eye,first,second,opacity);
+    }
+    private static void drawTrail(Vec3[] source,AttackFrame plane,Matrix4f trailMatrix,float scale,boolean needle,Vec3 offset,
+                                  Vec3 view,Vec3 eye,float[] first,float[] second,float opacity) {
+        Matrix4f old=matrix;Vec3 oldCamera=camera,oldEye=fadeEye;
+        matrix=trailMatrix;camera=view;fadeEye=eye;
+        try {
         Vec3[] points=new Vec3[32]; points[0]=source[0].add(offset);points[31]=source[source.length-1].add(offset);
         for(int i=0;i<30;i++){
             double f=i/30d*(source.length-1);int n=(int)f;double t=f-n;
@@ -28,7 +37,7 @@ public final class CalamityTrail {
         }
         begin("scarletdevilstreak",Blend.ALPHA,true);
         BufferBuilder buffer=Tesselator.getInstance().getBuilder();buffer.begin(VertexFormat.Mode.TRIANGLES,FORMAT);
-        Matrix4f old=matrix;Vec3 oldCamera=camera;matrix=trailMatrix;camera=Vec3.ZERO;
+
         Vec3[][] edges=new Vec3[32][2];float[][] colors=new float[32][];float[] widths=new float[32];
         float now=time();
         for(int i=0;i<32;i++){
@@ -37,10 +46,10 @@ public final class CalamityTrail {
             float completion=(i-1)/31f;
             float width=(float)((needle?14:22)*scale*Math.pow(1-completion,needle?2:3));
             widths[i]=width;edges[i][0]=points[i].subtract(side.scale(width/16));edges[i][1]=points[i].add(side.scale(width/16));
-            float opacity=needle?.6f:1f;
-            float fade=(float)ArkEffects.clamp((1-completion)/.36)*opacity;
+            float sourceOpacity=(needle?.6f:1f)*opacity;
+            float fade=(float)ArkEffects.clamp((1-completion)/.36)*sourceOpacity;
             float pulse=(float)ArkEffects.lerp(.65,1,Math.cos(-now*3)*.5+.5);
-            float[] color=ArkEffects.mix(needle?ArkEffects.CYAN:hsl(.55f,1,.8f,1),needle?ArkEffects.rgb(220,20,60):ArkEffects.rgb(175,238,238),Math.sin(completion*Math.PI*1.6-now*4)*.5+.5);
+            float[] color=ArkEffects.mix(first!=null?first:needle?ArkEffects.CYAN:hsl(.55f,1,.8f,1),second!=null?second:needle?ArkEffects.rgb(220,20,60):ArkEffects.rgb(175,238,238),Math.sin(completion*Math.PI*1.6-now*4)*.5+.5);
             colors[i]=ArkEffects.mul(ArkEffects.mix(ArkEffects.WHITE,color,pulse),fade);
         }
         // Calamity intentionally emits PositionsIndex - 2 segments.
@@ -48,6 +57,7 @@ public final class CalamityTrail {
             int point=index/2,edge=index%2;float width=widths[point];
             vertex(buffer,edges[point][edge],colors[point],(point-1)/31f,.5f+(edge==0?-1:1)*width*.5f,width);
         }
-        BufferUploader.drawWithShader(buffer.end());matrix=old;camera=oldCamera;end();
+        BufferUploader.drawWithShader(buffer.end());
+        } finally { matrix=old;camera=oldCamera;fadeEye=oldEye;end(); }
     }
 }
