@@ -76,8 +76,8 @@ public final class ProjectCCommonConfig {
         define(b,"shield_capacity",30,0,1000000,"Sirius shield base capacity before the maximum-health bonus");
         define(b,"shield_max_health_ratio",.5,0,1000000,"Sirius shield maximum-health multiplier at activation; 0.5 = 50%");
         b.pop();
-        String[] ids={"fractured_ark","ark_of_the_ancients","ark_of_the_elements","ark_of_cosmos","ark_of_the_old_one","broken_biome_blade","biome_blade","true_biome_blade","galaxia","violence","rancor","gruesome_eminence","bejeweled_staff","first_fractal"};
-        double[] damage={4,6,7,16,20,5,7,9.5,16,24.25,18,36,8,16};
+        String[] ids={"fractured_ark","ark_of_the_ancients","ark_of_the_elements","ark_of_cosmos","ark_of_the_old_one","broken_biome_blade","biome_blade","true_biome_blade","galaxia","violence","rancor","gruesome_eminence","bejeweled_staff","first_fractal","zenith"};
+        double[] damage={4,6,7,16,20,5,7,9.5,16,24.25,18,36,8,19,19};
         for(int i=0;i<ids.length;i++) {
             b.push(ids[i]);
             define(b,"base_damage",damage[i],.01,1000000,"Base attack damage");

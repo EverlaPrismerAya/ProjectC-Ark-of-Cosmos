@@ -22,6 +22,7 @@ public abstract class VanillaPlayerAttackMixin {
     @Inject(method="attack",at=@At("HEAD"),cancellable=true)
     private void spearAttack(Entity target,CallbackInfo ci) {
         Player player=(Player)(Object)this;
+        if(net.everla.projectc.arkofcosmos.combat.MurasamaCombat.holding(player)){ci.cancel();return;}
         if(net.everla.projectc.arkofcosmos.homa.HomaAttacks.holding(player)) { ci.cancel(); return; }
         if(player.getMainHandItem().getItem() instanceof SpearItem) { SpearCombat.jab(player);ci.cancel(); }
     }

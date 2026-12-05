@@ -1,0 +1,132 @@
+{
+  "credit": "Made with Blockbench",
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "arkofcosmos:item/murasama_sheathed"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -120.94,
+        88.22,
+        329.16
+      ],
+      "translation": [
+        0,
+        8.25,
+        0
+      ],
+      "scale": [
+        1.5,
+        1.5,
+        0.4
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        46.46,
+        86.17,
+        289.51
+      ],
+      "translation": [
+        0,
+        -9.5,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        0.4
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        143.77,
+        83.56,
+        75.99
+      ],
+      "translation": [
+        -0.25,
+        6.75,
+        3.25
+      ],
+      "scale": [
+        1,
+        1,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -9.72,
+        -56.25,
+        350.02
+      ],
+      "translation": [
+        4.25,
+        -2.25,
+        0
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        4.25,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        0.4
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        114
+      ],
+      "translation": [
+        -20.25,
+        -3.5,
+        -7.5
+      ],
+      "scale": [
+        3,
+        3,
+        1
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        -149
+      ],
+      "translation": [
+        0,
+        -2.5,
+        0
+      ],
+      "scale": [
+        3,
+        3,
+        1
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "arkofcosmos:unlocked": 1
+      },
+      "model": "arkofcosmos:item/murasama_unlocked"
+    },
+    {
+      "predicate": {
+        "arkofcosmos:active": 1
+      },
+      "model": "arkofcosmos:item/murasama_active"
+    }
+  ]
+}

@@ -1,12 +1,54 @@
 {
   "notice": "Provenance records do not grant redistribution rights. See THIRD_PARTY_NOTICES.md.",
   "files": [
-    {"file": "src/main/resources/assets/arkofcosmos/textures/fx/procedure_mcreator.png", "sha256": "dde6cfde2ff934dfd9c89ced595146de746deddae09eacde98f5e87e6371bb7d", "project": "EverlaArtifacts", "path": "src/main/resources/assets/everlaartifacts/textures/misc/mcreator/mcreator.png", "commit": "4ecc89c60cd58a02ae91f0539e099135bbc59367", "conversion": "Unmodified source overlay sprite"},
-    {"file": "src/main/resources/assets/arkofcosmos/textures/item/procedure_sword.png", "sha256": "fe5ac0c43cd44b785a9e8e4f514b989da84c6da7da8b3d42d63b01e624648330", "project": "EverlaArtifacts", "path": "src/main/resources/assets/everlaartifacts/textures/item/procedure_sword.png", "commit": "4ecc89c60cd58a02ae91f0539e099135bbc59367", "conversion": "Unmodified source asset"},
-    {"file": "src/main/resources/assets/arkofcosmos/textures/item/procedure_sword_mask.png", "sha256": "c2c454cedf87c72c8164953070b4d77cd8465d437b8786755700c55b8eb715ce", "project": "EverlaArtifacts", "path": "src/main/resources/assets/everlaartifacts/textures/mask/item/procedure_sword.png", "commit": "4ecc89c60cd58a02ae91f0539e099135bbc59367", "conversion": "Unmodified source asset"},
-    {"file": "src/main/resources/assets/arkofcosmos/shaders/core/procedure_cosmic.vsh", "sha256": "31d40f789a17f952ff183e7523036461e11301c645d893a017e3bded1652c2f6", "project": "EverlaArtifacts", "path": "src/main/resources/assets/everlaartifacts/shaders/core/cosmic.vsh", "commit": "4ecc89c60cd58a02ae91f0539e099135bbc59367", "conversion": "Unmodified source asset"},
-    {"file": "src/main/resources/assets/arkofcosmos/shaders/core/procedure_cosmic.fsh", "sha256": "bd246cae631a619a6e76ee8e7f3076bcd8bbec68ad0d4aea7791411129b70306", "project": "EverlaArtifacts", "path": "src/main/resources/assets/everlaartifacts/shaders/core/cosmic.fsh", "commit": "4ecc89c60cd58a02ae91f0539e099135bbc59367", "conversion": "Unmodified source asset"},
-    {"file": "src/main/resources/assets/arkofcosmos/shaders/core/procedure_cosmic.json", "sha256": "da2fa5c382c523ab64453f0c4cc26a1e2beefd1912606ae0f9fa98d7de735ab6", "project": "EverlaArtifacts", "path": "src/main/resources/assets/everlaartifacts/shaders/core/cosmic.json", "commit": "4ecc89c60cd58a02ae91f0539e099135bbc59367", "conversion": "Original asset; shader JSON namespace updated"},
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/procedure_mcreator.png",
+      "sha256": "dde6cfde2ff934dfd9c89ced595146de746deddae09eacde98f5e87e6371bb7d",
+      "project": "EverlaArtifacts",
+      "path": "src/main/resources/assets/everlaartifacts/textures/misc/mcreator/mcreator.png",
+      "commit": "4ecc89c60cd58a02ae91f0539e099135bbc59367",
+      "conversion": "Unmodified source overlay sprite"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/item/procedure_sword.png",
+      "sha256": "fe5ac0c43cd44b785a9e8e4f514b989da84c6da7da8b3d42d63b01e624648330",
+      "project": "EverlaArtifacts",
+      "path": "src/main/resources/assets/everlaartifacts/textures/item/procedure_sword.png",
+      "commit": "4ecc89c60cd58a02ae91f0539e099135bbc59367",
+      "conversion": "Unmodified source asset"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/item/procedure_sword_mask.png",
+      "sha256": "c2c454cedf87c72c8164953070b4d77cd8465d437b8786755700c55b8eb715ce",
+      "project": "EverlaArtifacts",
+      "path": "src/main/resources/assets/everlaartifacts/textures/mask/item/procedure_sword.png",
+      "commit": "4ecc89c60cd58a02ae91f0539e099135bbc59367",
+      "conversion": "Unmodified source asset"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/shaders/core/procedure_cosmic.vsh",
+      "sha256": "31d40f789a17f952ff183e7523036461e11301c645d893a017e3bded1652c2f6",
+      "project": "EverlaArtifacts",
+      "path": "src/main/resources/assets/everlaartifacts/shaders/core/cosmic.vsh",
+      "commit": "4ecc89c60cd58a02ae91f0539e099135bbc59367",
+      "conversion": "Unmodified source asset"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/shaders/core/procedure_cosmic.fsh",
+      "sha256": "bd246cae631a619a6e76ee8e7f3076bcd8bbec68ad0d4aea7791411129b70306",
+      "project": "EverlaArtifacts",
+      "path": "src/main/resources/assets/everlaartifacts/shaders/core/cosmic.fsh",
+      "commit": "4ecc89c60cd58a02ae91f0539e099135bbc59367",
+      "conversion": "Unmodified source asset"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/shaders/core/procedure_cosmic.json",
+      "sha256": "da2fa5c382c523ab64453f0c4cc26a1e2beefd1912606ae0f9fa98d7de735ab6",
+      "project": "EverlaArtifacts",
+      "path": "src/main/resources/assets/everlaartifacts/shaders/core/cosmic.json",
+      "commit": "4ecc89c60cd58a02ae91f0539e099135bbc59367",
+      "conversion": "Original asset; shader JSON namespace updated"
+    },
     {
       "file": "src/main/resources/assets/arkofcosmos/textures/entity/fumo/cirno.png",
       "sha256": "125ae8fed6d4986fad9db6fd0d2bc9ebac2541166d14fa6e8ddb0ee1a3e42184",
@@ -6959,6 +7001,267 @@
       "version": "1.4.0",
       "license": "MIT",
       "conversion": "Original 16-layer cosmic algorithm; separate font alpha mask, white outline, star atlas sampler; text vertex format"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/item/zenith.png",
+      "sha256": "c091859863bc844112990fc57653870e001d3fecb50a61ecb9c93d1aeeead9d7",
+      "project": "Terraria / Re-Logic",
+      "path": "G:/SteamLibrary/steamapps/common/Terraria/Content/Images/Item_4956.xnb",
+      "source_sha256": "530c3d0adf3cb0ae852bce5b5c41944444f5d946fecf6031df2fa4b4cd50d9e5",
+      "license": "All Rights Reserved (Re-Logic / original authors); not GPL-3.0-only",
+      "conversion": "Lossless XNB decode; original premultiplied RGBA retained",
+      "used_by": [
+        "Zenith"
+      ]
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/zenith_trail.png",
+      "sha256": "149d793995a0186335e908f17a7d18c878e85e28264f85c87e4723d66db21472",
+      "project": "Terraria / Re-Logic",
+      "path": "G:/SteamLibrary/steamapps/common/Terraria/Content/Images/Extra_201.xnb",
+      "source_sha256": "a3077df020f33573961ed339438b011cf4128a8a520674265337de75b528ef5b",
+      "license": "All Rights Reserved (Re-Logic / original authors); not GPL-3.0-only",
+      "conversion": "Lossless XNB decode; original premultiplied RGBA retained",
+      "used_by": [
+        "Zenith"
+      ]
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/sounds/zenith_swing.ogg",
+      "sha256": "5721a44c529b6399d46862ea1bf1530c8b799e3aeb6fbff53556af0b7babbd0d",
+      "project": "Terraria / Re-Logic",
+      "path": "G:/SteamLibrary/steamapps/common/Terraria/Content/Sounds/Item_169.xnb",
+      "source_sha256": "66083307fa38d8f473abd97b86b59d4e04099c64a82a9c7f855c4e083f4aa716",
+      "license": "All Rights Reserved (Re-Logic / original authors); not GPL-3.0-only",
+      "conversion": {
+        "codec": "Vorbis quality 8 from original PCM",
+        "source_pcm_sha256": "89750fd5242f450d55f8532b72bf0016ddc483cbf60922652da593caefbeea11",
+        "sample_rate": 44100,
+        "channels": 2
+      },
+      "used_by": [
+        "Zenith"
+      ]
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/item/murasama.png",
+      "sha256": "e2f3a9ba7885c2ec211b6213192ee3c566d7e50d0ea5cd1ca4bd3f9c72c0bb5a",
+      "project": "CalamityMod (local unpacked build)",
+      "path": "Items/Weapons/Melee/Murasama.png",
+      "source_dll_sha256": "11544946fde6e6e9ceb3414906dec54bc143fd94d35fc3e5c3c8a7f48dbb6d55",
+      "conversion": "Unmodified source bytes; 32 source pixels per Minecraft block"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/item/murasama_glow.png",
+      "sha256": "3d054202fe4eaeded15a15e972575c8114b1202f555342b44dde6c25b07eaf93",
+      "project": "CalamityMod (local unpacked build)",
+      "path": "Items/Weapons/Melee/MurasamaGlow.png",
+      "source_dll_sha256": "11544946fde6e6e9ceb3414906dec54bc143fd94d35fc3e5c3c8a7f48dbb6d55",
+      "conversion": "Unmodified source bytes; 32 source pixels per Minecraft block"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/item/murasama_sheathed.png",
+      "sha256": "142bea37efdbe54a8c2da696fd4d80875e1cb7bf8582e64f69258129100703db",
+      "project": "CalamityMod (local unpacked build)",
+      "path": "Items/Weapons/Melee/MurasamaSheathed.png",
+      "source_dll_sha256": "11544946fde6e6e9ceb3414906dec54bc143fd94d35fc3e5c3c8a7f48dbb6d55",
+      "conversion": "Unmodified source bytes; 32 source pixels per Minecraft block"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_slash.png",
+      "sha256": "be7b6ad607ec6bc75d9a192e506992c373768201c40a3f59094a0f7c6830ee58",
+      "project": "CalamityMod (local unpacked build)",
+      "path": "Projectiles/Melee/MurasamaSlash.png",
+      "source_dll_sha256": "11544946fde6e6e9ceb3414906dec54bc143fd94d35fc3e5c3c8a7f48dbb6d55",
+      "conversion": "Unmodified source bytes; 32 source pixels per Minecraft block"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/sounds/murasama_swing.ogg",
+      "sha256": "2138de4be8630b064f210cb8029f425adbf847d7d6f44f50438195ef190d6ba9",
+      "project": "CalamityMod (local unpacked build)",
+      "path": "Sounds/Item/MurasamaSwing.ogg",
+      "source_dll_sha256": "11544946fde6e6e9ceb3414906dec54bc143fd94d35fc3e5c3c8a7f48dbb6d55",
+      "conversion": "Unmodified source bytes; 32 source pixels per Minecraft block"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/sounds/murasama_big_swing.ogg",
+      "sha256": "edbbf48b7f8737332ec5f4941d27e100895d547b1647cdcadfd6ffb23c1c10e4",
+      "project": "CalamityMod (local unpacked build)",
+      "path": "Sounds/Item/MurasamaBigSwing.ogg",
+      "source_dll_sha256": "11544946fde6e6e9ceb3414906dec54bc143fd94d35fc3e5c3c8a7f48dbb6d55",
+      "conversion": "Unmodified source bytes; 32 source pixels per Minecraft block"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/sounds/murasama_hit_organic.ogg",
+      "sha256": "83c292dc4a4a43063bc3afa8d8bad3dadbf5f6830eb618a4d18eade72a2b4d8c",
+      "project": "CalamityMod (local unpacked build)",
+      "path": "Sounds/Item/MurasamaHitOrganic.ogg",
+      "source_dll_sha256": "11544946fde6e6e9ceb3414906dec54bc143fd94d35fc3e5c3c8a7f48dbb6d55",
+      "conversion": "Unmodified source bytes; 32 source pixels per Minecraft block"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/sounds/murasama_hit_inorganic.ogg",
+      "sha256": "6db96aa83298972842b2a71ae25e3b8903d23c3e14dbfe701f66b3161752fa40",
+      "project": "CalamityMod (local unpacked build)",
+      "path": "Sounds/Item/MurasamaHitInorganic.ogg",
+      "source_dll_sha256": "11544946fde6e6e9ceb3414906dec54bc143fd94d35fc3e5c3c8a7f48dbb6d55",
+      "conversion": "Unmodified source bytes; 32 source pixels per Minecraft block"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_spark.png",
+      "sha256": "d6e3ee258feb8b51360d935889f2f55262fb29b9500380df74e1f4a3ae1ac2f2",
+      "project": "CalamityMod (local unpacked build)",
+      "path": "Projectiles/StarProj.png",
+      "conversion": "Unmodified source bytes"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_line.png",
+      "sha256": "a4c1ba409ab150663b88e8342c9b1e74ce5c3fdd04c23bd2af68b8268ad6b937",
+      "project": "CalamityMod (local unpacked build)",
+      "path": "Particles/DrainLineBloom.png",
+      "conversion": "Unmodified source bytes"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_sparkle.png",
+      "sha256": "e2f2dfd53991d9159c893737a3782ff0db3ad1b76bb53de5af9ca88f3eb3b197",
+      "project": "CalamityMod (local unpacked build)",
+      "path": "Particles/Sparkle2.png",
+      "conversion": "Unmodified source bytes"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_dust_90_0.png",
+      "sha256": "80a3dadfafa26b428d57ad7662d9bd583b9a1274531187f15f8964aa02a59713",
+      "project": "Terraria",
+      "path": "Content/Images/Dust.xnb",
+      "conversion": {
+        "crop": [
+          900,
+          0,
+          8,
+          8
+        ],
+        "atlas_sha256": "b7d68955a87e3a7d77ebf0f7c7e4da75c04877d704db1db1355d228aba97a8a6"
+      }
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_dust_90_1.png",
+      "sha256": "a98bec897ac3ed971b6dc2d3d5b482a5d899e4b3bdc12225019d223d58a5d510",
+      "project": "Terraria",
+      "path": "Content/Images/Dust.xnb",
+      "conversion": {
+        "crop": [
+          900,
+          10,
+          8,
+          8
+        ],
+        "atlas_sha256": "b7d68955a87e3a7d77ebf0f7c7e4da75c04877d704db1db1355d228aba97a8a6"
+      }
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_dust_90_2.png",
+      "sha256": "9fd744a5bc92d75d06b28b8ec593a5e17ff5fe7731028f3ce96ed79623840020",
+      "project": "Terraria",
+      "path": "Content/Images/Dust.xnb",
+      "conversion": {
+        "crop": [
+          900,
+          20,
+          8,
+          8
+        ],
+        "atlas_sha256": "b7d68955a87e3a7d77ebf0f7c7e4da75c04877d704db1db1355d228aba97a8a6"
+      }
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_dust_296_0.png",
+      "sha256": "a65117dcfd2f5c9f886bd79f1cfc7c8d1b08c3e8633ee6facd84338f6274b92d",
+      "project": "Terraria",
+      "path": "Content/Images/Dust.xnb",
+      "conversion": {
+        "crop": [
+          960,
+          60,
+          8,
+          8
+        ],
+        "atlas_sha256": "b7d68955a87e3a7d77ebf0f7c7e4da75c04877d704db1db1355d228aba97a8a6"
+      }
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_dust_296_1.png",
+      "sha256": "b5d65922f16bb5d2471836405a74a37dabbc466dec0c71e5038fdb41e44b1ab3",
+      "project": "Terraria",
+      "path": "Content/Images/Dust.xnb",
+      "conversion": {
+        "crop": [
+          960,
+          70,
+          8,
+          8
+        ],
+        "atlas_sha256": "b7d68955a87e3a7d77ebf0f7c7e4da75c04877d704db1db1355d228aba97a8a6"
+      }
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_dust_296_2.png",
+      "sha256": "10032ead231df3007775696deebf058ff03c9dce0aa62c6a3c208c7b80ab2c3b",
+      "project": "Terraria",
+      "path": "Content/Images/Dust.xnb",
+      "conversion": {
+        "crop": [
+          960,
+          80,
+          8,
+          8
+        ],
+        "atlas_sha256": "b7d68955a87e3a7d77ebf0f7c7e4da75c04877d704db1db1355d228aba97a8a6"
+      }
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_dust_309_0.png",
+      "sha256": "08820e21d45aaa49333cdac7ee3d509685cb4bbeed6d7aeb1f0a93893b2b6cba",
+      "project": "Terraria",
+      "path": "Content/Images/Dust.xnb",
+      "conversion": {
+        "crop": [
+          90,
+          90,
+          8,
+          8
+        ],
+        "atlas_sha256": "b7d68955a87e3a7d77ebf0f7c7e4da75c04877d704db1db1355d228aba97a8a6"
+      }
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_dust_309_1.png",
+      "sha256": "c5593eca67c4d6610bbba3da7ceb6afe62b035f10b200cfb14075f131dbba38d",
+      "project": "Terraria",
+      "path": "Content/Images/Dust.xnb",
+      "conversion": {
+        "crop": [
+          90,
+          100,
+          8,
+          8
+        ],
+        "atlas_sha256": "b7d68955a87e3a7d77ebf0f7c7e4da75c04877d704db1db1355d228aba97a8a6"
+      }
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/murasama_dust_309_2.png",
+      "sha256": "5f216e1806beef6b9561a677d01a0855ff64bd3d60fece97054518f86bd18a5e",
+      "project": "Terraria",
+      "path": "Content/Images/Dust.xnb",
+      "conversion": {
+        "crop": [
+          90,
+          110,
+          8,
+          8
+        ],
+        "atlas_sha256": "b7d68955a87e3a7d77ebf0f7c7e4da75c04877d704db1db1355d228aba97a8a6"
+      }
     }
   ],
   "supreme_calamitas_dialogue": [
@@ -7398,6 +7701,21 @@
       "Dust.UpdateDust / GetAlpha (278)"
     ],
     "adaptation": "Java / Forge 1.20.1; 16 pixels per block; 60 source frames per second; 8 base damage; random independent 3D planes and Minecraft player skin afterimages",
+    "license": "All Rights Reserved (Re-Logic / original authors); not GPL-3.0-only"
+  },
+  "zenith_source": {
+    "project": "Terraria / Re-Logic",
+    "path": "G:/SteamLibrary/steamapps/common/Terraria/Terraria.exe",
+    "sha256": "b328576badf48c4247d2c841dbce2c69f768d5e85491d21f72fc36c2d2d3bb01",
+    "item_id": 4956,
+    "projectile_id": 933,
+    "methods": [
+      "Item.SetDefaults (4956)",
+      "Player.ItemCheck_Shoot / GetZenithTarget",
+      "Projectile.AI_182_FinalFractal / Colliding / trailing mode 4",
+      "Terraria.Graphics.FinalFractalHelper"
+    ],
+    "adaptation": "Forge 1.20.1; 16 pixels per block; 60 Hz with two motion updates; 8 base damage through ArkDamage; aim-relative planes rolled +/-35 degrees; local registered flat SwordItem appearances; source strip through native shaders",
     "license": "All Rights Reserved (Re-Logic / original authors); not GPL-3.0-only"
   }
 }

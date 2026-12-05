@@ -946,5 +946,30 @@
     "sounds": [
       "arkofcosmos:satsuki_rin_death"
     ]
+  },
+  "zenith_swing": {
+    "sounds": [
+      "arkofcosmos:zenith_swing"
+    ]
+  },
+  "murasama_swing": {
+    "sounds": [
+      "arkofcosmos:murasama_swing"
+    ]
+  },
+  "murasama_big_swing": {
+    "sounds": [
+      "arkofcosmos:murasama_big_swing"
+    ]
+  },
+  "murasama_hit_organic": {
+    "sounds": [
+      "arkofcosmos:murasama_hit_organic"
+    ]
+  },
+  "murasama_hit_inorganic": {
+    "sounds": [
+      "arkofcosmos:murasama_hit_inorganic"
+    ]
   }
 }

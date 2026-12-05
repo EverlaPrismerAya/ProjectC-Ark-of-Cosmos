@@ -193,6 +193,8 @@ public final class ArkEffects {
         if(data.getString("Event").startsWith("old_one_")){net.everla.projectc.arkofcosmos.client.OldOneParticles.receive(data);return;}
         if(data.getString("Event").startsWith("elements_")){ElementsEffects.receive(data);return;}
         if(data.getString("Event").startsWith("galaxia_")){GalaxiaEffects.receive(data);return;}
+        if(data.getString("Event").equals("murasama_unlock")){net.everla.projectc.arkofcosmos.client.MurasamaRenderer.unlock(data);return;}
+        if(data.getString("Event").equals("murasama_hit")){net.everla.projectc.arkofcosmos.client.MurasamaParticles.receive(data);return;}
         int previousOwner = emittingOwner;
         emittingOwner = data.contains("Owner") ? data.getInt("Owner") : -1;
         try { receiveOwned(data); } finally { emittingOwner = previousOwner; }

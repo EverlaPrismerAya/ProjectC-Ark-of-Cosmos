@@ -6,6 +6,7 @@
   "refmap": "arkofcosmos.refmap.json",
   "plugin": "net.everla.projectc.arkofcosmos.mixin.infrastructure.ArkMixinPlugin",
   "mixins": [
+    "compact.attributeslib.AttributesLibAttackStrengthAccessor",
     "entity.combat.MistilteinnHurtSoundMixin",
     "world.SweetBerryBushMixin",
     "entity.calamitas.CalamitasHitboxQueryMixin",
@@ -43,6 +44,7 @@
     "compact.goetyAndGoetyRevelation.LegacyApollyonMixin",
     "compact.goetyAndGoetyRevelation.LegacyApollyonLivingMixin",
     "compact.goetyAndGoetyRevelation.NecromanticFocusEnchantmentMixin",
+    "compact.goetyAndGoetyRevelation.ZenithRitualResultMixin",
     "compact.goetyAndGoetyRevelation.CalamitasSummonMixin",
     "compact.goetyAndGoetyRevelation.AtonementVoucherMixin",
     "compact.goetyAndGoetyRevelation.CalamitasHexHaloMixin",

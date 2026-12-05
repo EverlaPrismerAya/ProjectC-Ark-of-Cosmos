@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "arkofcosmos:zenith",
     "arkofcosmos:procedure_sword",
     "arkofcosmos:ark_of_cosmos",
     "arkofcosmos:ark_of_the_old_one",
@@ -10,6 +11,10 @@
     "arkofcosmos:ark_of_the_ancients",
     "arkofcosmos:true_biome_blade",
     "arkofcosmos:broken_biome_blade",
-    { "id": "arkofcosmos:violence", "required": false }
+    {
+      "id": "arkofcosmos:violence",
+      "required": false
+    },
+    "arkofcosmos:murasama"
   ]
 }

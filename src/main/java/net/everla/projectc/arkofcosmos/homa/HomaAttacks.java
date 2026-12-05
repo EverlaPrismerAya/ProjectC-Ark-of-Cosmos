@@ -2,7 +2,6 @@ package net.everla.projectc.arkofcosmos.homa;
 
 import java.util.*;
 import net.everla.projectc.arkofcosmos.*;
-import net.everla.projectc.arkofcosmos.combat.ArkDamage;
 import net.everla.projectc.arkofcosmos.combat.WeaponUser;
 import net.everla.projectc.arkofcosmos.network.ArkNetwork;
 import net.everla.projectc.arkofcosmos.util.AttackFrame;
@@ -211,7 +210,7 @@ public final class HomaAttacks {
         if (damage > 0 && e.getDamageMultiplier() > 0 && !p.getAbilities().flying
                 && !p.getType().is(net.minecraft.tags.EntityTypeTags.FALL_DAMAGE_IMMUNE)
                 && !p.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)
-                && !p.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION)) ArkDamage.hurt(p,p.damageSources().fall(), damage);
+                && !p.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION)) p.hurt(p.damageSources().fall(), damage);
     }
     public static boolean invulnerable(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
         if (!(entity instanceof Player p)) return false;

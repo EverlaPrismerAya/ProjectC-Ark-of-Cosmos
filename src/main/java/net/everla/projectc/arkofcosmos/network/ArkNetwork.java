@@ -41,10 +41,15 @@ public final class ArkNetwork {
                     net.everla.projectc.arkofcosmos.combat.AncientsCombat.input(context.getSender(), this);
                     net.everla.projectc.arkofcosmos.combat.ViolenceCombat.input(context.getSender(), this);
                     net.everla.projectc.arkofcosmos.combat.FirstFractalCombat.input(context.getSender(), this);
+                    net.everla.projectc.arkofcosmos.combat.ZenithCombat.input(context.getSender(), this);
+                    net.everla.projectc.arkofcosmos.combat.MurasamaCombat.input(context.getSender(), this);
                 }
             });
             context.setPacketHandled(true);
         }
+    }
+    public static void murasamaUnlock(net.minecraft.server.level.ServerPlayer player,boolean unlocked){
+        var tag=new CompoundTag();tag.putString("Event","murasama_unlock");tag.putBoolean("Unlocked",unlocked);tag.putUUID("Player",player.getUUID());effect(player,tag);
     }
     public static void spearJab() { CHANNEL.sendToServer(new SpearJab()); }
     private record SpearJab() {}

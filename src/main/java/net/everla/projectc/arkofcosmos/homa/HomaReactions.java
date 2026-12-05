@@ -2,6 +2,7 @@ package net.everla.projectc.arkofcosmos.homa;
 
 import java.util.*;
 import net.everla.projectc.arkofcosmos.ArkOfCosmos;
+import net.everla.projectc.arkofcosmos.HomaContent;
 import net.everla.projectc.arkofcosmos.combat.ArkDamage;
 import net.everla.projectc.arkofcosmos.combat.OldOneEffects;
 import net.everla.projectc.arkofcosmos.network.ArkNetwork;
@@ -34,7 +35,8 @@ public final class HomaReactions {
         PENDING.remove(t);
         if(SUPPRESS.get()||e.getAmount()<=0||!Float.isFinite(e.getAmount())
                 ||!(e.getSource().getEntity() instanceof Player p)||!e.getSource().is(DamageTypes.PLAYER_ATTACK)
-                ||e.getSource().getDirectEntity()!=p||!p.isAlive()||!HomaAttacks.holding(p)||!HomaCombat.canHit(p,t))return;
+                ||e.getSource().getDirectEntity()!=p||!p.isAlive()||!HomaAttacks.holding(p)
+                ||!p.hasEffect(HomaContent.HOMA_ACTIVE.get())||!HomaCombat.canHit(p,t))return;
         boolean moon=HomaShield.active(p);
         boolean wet=p.getPersistentData().getInt("HomaVaporCooldown")<=0
                 &&p.getPersistentData().getLong("HomaVaporNext")<=p.level().getGameTime()

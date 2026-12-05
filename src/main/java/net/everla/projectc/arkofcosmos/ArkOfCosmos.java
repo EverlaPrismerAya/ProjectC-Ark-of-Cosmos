@@ -55,6 +55,14 @@ public final class ArkOfCosmos {
     public static final RegistryObject<EntityType<net.everla.projectc.arkofcosmos.entity.ElementsEntity>> ELEMENTS_ATTACK = ENTITIES.register("elements_attack",
             () -> EntityType.Builder.<net.everla.projectc.arkofcosmos.entity.ElementsEntity>of(net.everla.projectc.arkofcosmos.entity.ElementsEntity::new, MobCategory.MISC)
                     .sized(.5f,.5f).noSave().noSummon().clientTrackingRange(128).updateInterval(1).build("arkofcosmos:elements_attack"));
+    public static final RegistryObject<Item> MURASAMA=ITEMS.register("murasama",net.everla.projectc.arkofcosmos.item.MurasamaItem::new);
+    public static final RegistryObject<EntityType<net.everla.projectc.arkofcosmos.entity.MurasamaEntity>> MURASAMA_ATTACK=ENTITIES.register("murasama_attack",
+        ()->EntityType.Builder.<net.everla.projectc.arkofcosmos.entity.MurasamaEntity>of(net.everla.projectc.arkofcosmos.entity.MurasamaEntity::new,MobCategory.MISC)
+            .sized(1,1).noSave().noSummon().clientTrackingRange(128).updateInterval(1).build("arkofcosmos:murasama_attack"));
+    public static final RegistryObject<Item> ZENITH=ITEMS.register("zenith",net.everla.projectc.arkofcosmos.item.ZenithItem::new);
+    public static final RegistryObject<EntityType<net.everla.projectc.arkofcosmos.entity.ZenithEntity>> ZENITH_ATTACK=ENTITIES.register("zenith_attack",
+        ()->EntityType.Builder.<net.everla.projectc.arkofcosmos.entity.ZenithEntity>of(net.everla.projectc.arkofcosmos.entity.ZenithEntity::new,MobCategory.MISC)
+            .sized(2,2).noSave().noSummon().clientTrackingRange(128).updateInterval(1).build("arkofcosmos:zenith_attack"));
     // Satsuki Rin content (her drop, the First Fractal) exists only with Goety Revelation; null otherwise.
     public static final boolean FIRST_FRACTAL_ENABLED=net.minecraftforge.fml.ModList.get().isLoaded("goety")&&net.minecraftforge.fml.ModList.get().isLoaded("goety_revelation");
     public static final RegistryObject<Item> FIRST_FRACTAL=FIRST_FRACTAL_ENABLED?ITEMS.register("first_fractal",net.everla.projectc.arkofcosmos.item.FirstFractalItem::new):null;
@@ -114,7 +122,7 @@ public final class ArkOfCosmos {
                 "galaxia_item101","galaxia_item109","galaxia_item120","galaxia_hit30","galaxia_hit43","galaxia_book","galaxia_impact","galaxia_eruption",
                 "galaxia_beacon","galaxia_lightning","galaxia_meaty","violence_swing","violence_impact","violence_grind",
                 "biome_swap","biome_zap","biome_cold_thrust","biome_whip_snap","biome_vines","biome_evil","biome_splash","biome_eruption","biome_swing",
-                "true_biome_charge","true_biome_flail","true_biome_blast","true_biome_beam_end","true_biome_beam_start","true_biome_hook_end","true_biome_slice","true_biome_pulse"})
+                "true_biome_charge","true_biome_flail","true_biome_blast","true_biome_beam_end","true_biome_beam_start","true_biome_hook_end","true_biome_slice","true_biome_pulse","zenith_swing","murasama_swing","murasama_big_swing","murasama_hit_organic","murasama_hit_inorganic"})
             AUDIO.put(name, SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MOD_ID, name))));
     }
     public static SoundEvent audio(String name) { return AUDIO.get(name).get(); }
@@ -154,6 +162,7 @@ public final class ArkOfCosmos {
         BejeweledContent.register(bus);
         HomaContent.register(bus);
         net.everla.projectc.arkofcosmos.enchant.WitchEnchanting.register(bus);
+        net.everla.projectc.arkofcosmos.combat.MurasamaLoot.register();
         net.everla.projectc.arkofcosmos.combat.vanilla.VanillaCombat.register(bus);
         ITEMS.register(bus);
         ATTRIBUTES.register(bus);
@@ -188,6 +197,8 @@ public final class ArkOfCosmos {
             event.accept(FRACTURED_ARK);
             event.accept(ARK_OF_THE_ANCIENTS);
             if (FIRST_FRACTAL != null) event.accept(FIRST_FRACTAL);
+            event.accept(ZENITH);
+            event.accept(MURASAMA);
             if (CalamitasContent.ENABLED) event.accept(VIOLENCE);
             if (MISTILTEINN != null) event.accept(MISTILTEINN);
         }

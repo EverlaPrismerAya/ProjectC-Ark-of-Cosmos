@@ -13,6 +13,7 @@ import java.util.*;
 public final class NativeSprites extends RenderType {
     private NativeSprites(){super("elements_sprites",DefaultVertexFormat.NEW_ENTITY,VertexFormat.Mode.QUADS,256,false,true,()->{},()->{});}
     private static final Map<ResourceLocation,RenderType> ADDITIVE=new HashMap<>();
+    private static final Map<ResourceLocation,RenderType> EMISSIVE_ADDITIVE=new HashMap<>();
     private static final Map<ResourceLocation,RenderType> OWNER_FADED=new HashMap<>();
     private static RenderType ownerFaded(ResourceLocation texture){return OWNER_FADED.computeIfAbsent(texture,t->create("old_one_owner_faded",DefaultVertexFormat.NEW_ENTITY,VertexFormat.Mode.QUADS,256,false,true,
             CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTextureState(new TextureStateShard(t,false,false))
@@ -20,6 +21,9 @@ public final class NativeSprites extends RenderType {
     private static RenderType additive(ResourceLocation texture){return ADDITIVE.computeIfAbsent(texture,t->create("elements_additive",DefaultVertexFormat.NEW_ENTITY,VertexFormat.Mode.QUADS,256,false,true,
             CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTextureState(new TextureStateShard(t,false,false))
                     .setTransparencyState(LIGHTNING_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).setWriteMaskState(COLOR_WRITE).createCompositeState(false)));}
+    private static RenderType emissiveAdditive(ResourceLocation texture){return EMISSIVE_ADDITIVE.computeIfAbsent(texture,t->create("elements_emissive_additive",DefaultVertexFormat.NEW_ENTITY,VertexFormat.Mode.QUADS,256,false,true,
+            CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER).setTextureState(new TextureStateShard(t,false,false))
+                    .setTransparencyState(LIGHTNING_TRANSPARENCY).setCullState(NO_CULL).setOverlayState(OVERLAY).setWriteMaskState(COLOR_WRITE).createCompositeState(false)));}
     public static ResourceLocation texture(String name){return ResourceLocation.fromNamespaceAndPath("arkofcosmos","textures/"+name+".png");}
     public static void clear(){SpriteImages.clear();}
     private static SpriteImages.Image image(String name){return SpriteImages.get(texture(name));}
@@ -28,6 +32,41 @@ public final class NativeSprites extends RenderType {
     public static List<int[]> contour(String name){return image(name).contour();}
     public record Draw(PoseStack pose,MultiBufferSource buffers,Vec3 base,int owner,boolean clearOwnerView) {
         public Draw(PoseStack pose,MultiBufferSource buffers,Vec3 base,int owner){this(pose,buffers,base,owner,false);}
+        /** Extruded item sprite, including alpha-contour sides and owner-camera fade. */
+        public void atlas(net.minecraft.client.renderer.texture.TextureAtlasSprite sprite,Vec3 at,AttackFrame frame,double angle,double length,float[] color) {
+            double w=sprite.contents().width(),h=sprite.contents().height(),scale=length/Math.hypot(w,h);
+            Vec3 x=frame.direction(angle).scale(w*scale),y=frame.direction(angle+Math.PI/2).scale(h*scale),normal=frame.normal();
+            ResourceLocation texture=net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS;
+            VertexConsumer out=buffers.getBuffer(ownerView()?ownerFaded(texture):RenderType.entityTranslucent(texture));
+            double depth=length/Math.sqrt(2)/32;
+            int columns=ownerView()?8:1;
+            for(int face=0;face<2;face++)for(int col=0;col<columns;col++)for(int row=0;row<columns;row++) {
+                double[][] corners={{col/(double)columns,row/(double)columns},{col/(double)columns,(row+1d)/columns},
+                        {(col+1d)/columns,(row+1d)/columns},{(col+1d)/columns,row/(double)columns}};
+                for(double[] c:corners)vertex(out,at.add(normal.scale(face==0?depth:-depth)).add(x.scale(c[0]-.5)).add(y.scale(c[1]-.5)),
+                        (float)(sprite.getU0()+(sprite.getU1()-sprite.getU0())*c[0]),
+                        (float)(sprite.getV0()+(sprite.getV1()-sprite.getV0())*c[1]),normal.scale(face==0?1:-1),color,15728880,false);
+            }
+            var id=sprite.contents().name();
+            var img=SpriteImages.get(ResourceLocation.fromNamespaceAndPath(id.getNamespace(),"textures/"+id.getPath()+".png"));
+            for(int[] edge:img.contour()) {
+                int px=edge[0],py=edge[1],side=edge[2];if(px>=w||py>=h)continue;
+                double ax=px,ay=py,bx=px,by=py;
+                if(side<2){ax+=side;bx=ax;by++;}else{ay+=side-2;by=ay;bx++;}
+                Vec3 a=at.add(x.scale(ax/w-.5)).add(y.scale(ay/h-.5)),b=at.add(x.scale(bx/w-.5)).add(y.scale(by/h-.5));
+                Vec3 n=side<2?x.normalize().scale(side==0?-1:1):y.normalize().scale(side==2?-1:1);
+                float u=sprite.getU((px+.5)/w*16),v=sprite.getV((py+.5)/h*16);
+                vertex(out,a.add(normal.scale(depth)),u,v,n,color,15728880,false);vertex(out,b.add(normal.scale(depth)),u,v,n,color,15728880,false);
+                vertex(out,b.subtract(normal.scale(depth)),u,v,n,color,15728880,false);vertex(out,a.subtract(normal.scale(depth)),u,v,n,color,15728880,false);
+            }
+        }
+        public void ribbon(String name,Vec3 a,Vec3 b,Vec3 sideA,Vec3 sideB,Vec3 normal,float[] colorA,float[] colorB,float u0,float u1) {
+            VertexConsumer out=buffers.getBuffer(additive(texture(name)));
+            vertex(out,a.subtract(sideA),u0,0,normal,colorA,15728880,true);
+            vertex(out,a.add(sideA),u0,1,normal,colorA,15728880,true);
+            vertex(out,b.add(sideB),u1,1,normal,colorB,15728880,true);
+            vertex(out,b.subtract(sideB),u1,0,normal,colorB,15728880,true);
+        }
         public void centered(String name,Vec3 at,AttackFrame f,double angle,double sx,double sy,float[] color,boolean additive){
             sprite(name,at,f,angle,sx,sy,width(name)/2d,height(name)/2d,color,additive,false,15728880);
         }
@@ -67,8 +106,11 @@ public final class NativeSprites extends RenderType {
             region(name,at,frame,angle,scale,scale,ox,oy,color,left,top,width,height,additive,light);
         }
         public void region(String name,Vec3 at,AttackFrame frame,double angle,double sx,double sy,double ox,double oy,float[] color,int left,int top,int width,int height,boolean additive,int light){
+            region(name,at,frame,angle,sx,sy,ox,oy,color,left,top,width,height,additive,light,false);
+        }
+        public void region(String name,Vec3 at,AttackFrame frame,double angle,double sx,double sy,double ox,double oy,float[] color,int left,int top,int width,int height,boolean additive,int light,boolean emissive){
             SpriteImages.Image image=image(name);Vec3 x=frame.direction(angle).scale(sx/16),y=frame.direction(angle+Math.PI/2).scale(sy/16),n=frame.normal();
-            VertexConsumer out=buffers.getBuffer(clearOwnerView&&ownerView()?ownerFaded(texture(name)):additive?additive(texture(name)):RenderType.entityTranslucent(texture(name)));
+            VertexConsumer out=buffers.getBuffer(clearOwnerView&&ownerView()?ownerFaded(texture(name)):emissive?(additive?emissiveAdditive(texture(name)):RenderType.entityTranslucentEmissive(texture(name))):additive?additive(texture(name)):RenderType.entityTranslucent(texture(name)));
             int cols=ownerView()?Math.max(1,(int)Math.ceil(Math.abs(sx)*width/8)):1,rows=ownerView()?Math.max(1,(int)Math.ceil(Math.abs(sy)*height/8)):1;
             for(int col=0;col<cols;col++)for(int row=0;row<rows;row++){
                 double x0=col*width/(double)cols,x1=(col+1)*width/(double)cols,y0=row*height/(double)rows,y1=(row+1)*height/(double)rows;

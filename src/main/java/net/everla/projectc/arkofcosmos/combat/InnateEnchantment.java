@@ -24,7 +24,7 @@ public final class InnateEnchantment {
     }
 
     private static int level(ItemStack stack) {
-        return stack.getItem() instanceof ArkItem ? 5 : stack.getItem() instanceof OldOneItem ? 255 : stack.getItem() instanceof net.everla.projectc.arkofcosmos.item.SoulMagicWeaponItem || stack.getItem() instanceof net.everla.projectc.arkofcosmos.item.ViolenceItem || stack.getItem() instanceof FirstFractalItem ? 10 : 0;
+        return stack.getItem() instanceof ArkItem ? 5 : stack.getItem() instanceof OldOneItem ? 255 : stack.getItem() instanceof net.everla.projectc.arkofcosmos.item.SoulMagicWeaponItem || stack.getItem() instanceof net.everla.projectc.arkofcosmos.item.ViolenceItem || stack.getItem() instanceof FirstFractalItem || stack.getItem() instanceof net.everla.projectc.arkofcosmos.item.ZenithItem ? 10 : 0;
     }
 
     public static Map<Enchantment, Integer> combatEnchantments(ItemStack stack) {

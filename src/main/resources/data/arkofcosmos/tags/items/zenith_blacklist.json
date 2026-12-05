@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "arkofcosmos:ark_of_cosmos",
+    "arkofcosmos:ark_of_the_old_one",
+    "arkofcosmos:ark_of_the_elements",
+    "arkofcosmos:ark_of_the_ancients",
+    "arkofcosmos:fractured_ark",
+    "arkofcosmos:procedure_sword",
+    "arkofcosmos:galaxia",
+    "arkofcosmos:broken_biome_blade",
+    "arkofcosmos:biome_blade",
+    "arkofcosmos:true_biome_blade",
+    { "id": "arkofcosmos:first_fractal", "required": false },
+    { "id": "arkofcosmos:violence", "required": false },
+    { "id": "arkofcosmos:homa_staff", "required": false }
+  ]
+}

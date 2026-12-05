@@ -46,7 +46,7 @@ public final class ArkClient {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
         ArkEffects.tick();
-        boolean active = mc.player != null && mc.screen == null && mc.isWindowActive() && (net.everla.projectc.arkofcosmos.homa.HomaAttacks.holding(mc.player) || ArkCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ElementsCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.OldOneCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.FracturedCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.AncientsCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ViolenceCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.FirstFractalCombat.holding(mc.player));
+        boolean active = mc.player != null && mc.screen == null && mc.isWindowActive() && (net.everla.projectc.arkofcosmos.homa.HomaAttacks.holding(mc.player) || ArkCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ElementsCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.OldOneCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.FracturedCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.AncientsCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ViolenceCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.FirstFractalCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ZenithCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.MurasamaCombat.holding(mc.player));
         boolean left = active && mc.options.keyAttack.isDown();
         boolean right = active && (homaShieldInput()||!blockUsePriority()) && mc.options.keyUse.isDown();
         boolean alt = active && DASH.isDown();
@@ -68,7 +68,10 @@ public final class ArkClient {
 
     @SubscribeEvent public static void click(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && (net.everla.projectc.arkofcosmos.homa.HomaAttacks.holding(mc.player) || ArkCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ElementsCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.OldOneCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.FracturedCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.AncientsCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ViolenceCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.FirstFractalCombat.holding(mc.player)) && (event.isAttack() || event.isUseItem() && (homaShieldInput()||!blockUsePriority()))) {
+        if(net.everla.projectc.arkofcosmos.combat.MurasamaCombat.holding(mc.player)){
+            if(event.isAttack()){event.setCanceled(true);event.setSwingHand(false);}return;
+        }
+        if (mc.player != null && (net.everla.projectc.arkofcosmos.homa.HomaAttacks.holding(mc.player) || ArkCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ElementsCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.OldOneCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.FracturedCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.AncientsCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ViolenceCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.FirstFractalCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ZenithCombat.holding(mc.player)) && (event.isAttack() || event.isUseItem() && (homaShieldInput()||!blockUsePriority()))) {
             event.setCanceled(true);
             event.setSwingHand(false);
         }
@@ -76,7 +79,7 @@ public final class ArkClient {
 
     @SubscribeEvent public static void mouse(InputEvent.MouseButton.Pre event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.screen != null || !(net.everla.projectc.arkofcosmos.homa.HomaAttacks.holding(mc.player) || ArkCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ElementsCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.OldOneCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.FracturedCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.AncientsCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ViolenceCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.FirstFractalCombat.holding(mc.player))) return;
+        if (mc.player == null || mc.screen != null || !(net.everla.projectc.arkofcosmos.homa.HomaAttacks.holding(mc.player) || ArkCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ElementsCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.OldOneCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.FracturedCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.AncientsCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ViolenceCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.FirstFractalCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.ZenithCombat.holding(mc.player) || net.everla.projectc.arkofcosmos.combat.MurasamaCombat.holding(mc.player))) return;
         boolean attack = mc.options.keyAttack.matchesMouse(event.getButton());
         boolean use = mc.options.keyUse.matchesMouse(event.getButton());
         boolean dash = DASH.matchesMouse(event.getButton());

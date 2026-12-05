@@ -252,3 +252,13 @@ Source: https://github.com/Nova-Committee/Re-Avaritia . The supplied distributio
 ## EverlaArtifacts Sword of Procedure
 
 The administrator-only acquisition Sword of Procedure is ported from the user-provided EverlaArtifacts checkout, commit `4ecc89c60cd58a02ae91f0539e099135bbc59367`. Original sword/mask textures, and mcreator overlay sprite are preserved unchanged. Shader sources and rendering algorithms derive from EverlaArtifacts / Nova-Committee Re-Avaritia (MIT; see `licenses/Re-Avaritia-LICENSE.txt`). Original asset rights remain with their respective authors; this notice does not grant additional redistribution rights. Asset paths and SHA-256 hashes are recorded in `licenses/RESOURCE-SOURCES.json`. Killing is delegated to the existing OrphanObliterator, with no recipe.
+
+
+## Terraria Zenith
+
+The Zenith sword texture (`Item_4956`), native trail mask (`Extra_201`) and swing sound (`Item_169`) were decoded from the user-provided local Terraria installation. Arc motion, cadence, historical blade collision and fading are adapted from item 4956, projectile 933 and `FinalFractalHelper` in the current local executable; its SHA-256 is recorded separately as `zenith_source` in `licenses/RESOURCE-SOURCES.json`. The Java adaptation uses three-dimensional aim-relative planes and ArkDamage. Random sword appearances use eligible item sprites already loaded by Minecraft and its resource packs; no third-party mod sword textures are copied into this distribution. Re-Logic and the original authors retain all rights to Terraria assets and source algorithms; they are not relicensed under GPL.
+
+
+### 鬼妖村正（Murasama）
+
+鬼妖村正的算法与物品、辉光、入鞘、14 帧刀光、挥砍及命中音效参考本地拆包 `E:/工具/tModUnpacker/CalamityMod`。新增火花、线条与闪光纹理来自该版本的 `Projectiles/StarProj`、`Particles/DrainLineBloom`、`Particles/Sparkle2`；BloomCircle 与相同的尘粒复用已有规范路径。Calamity Team／原作者保留所有权利（ARR），不适用本项目 GPL-3.0-only。Terraria 的 90、182、296、309 号命中尘粒从原版 `Content/Images/Dust.xnb` 裁切，权利属于 Re-Logic。完整来源、散列、DLL 散列与裁切坐标见 `licenses/RESOURCE-SOURCES.json`。
