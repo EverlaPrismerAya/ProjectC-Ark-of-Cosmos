@@ -19,6 +19,11 @@ public final class WitchCurseEntity extends Monster implements OwnableEntity {
     public enum Kind { DEMON,PORTAL,ORB,ARM,MANA,BOMBER,HEAL,HEART,EXPLOSION,SMALL_EXPLOSION }
     private static final EntityDataAccessor<CompoundTag> VIEW=SynchedEntityData.defineId(WitchCurseEntity.class,EntityDataSerializers.COMPOUND_TAG);
     private UUID owner,portal;
+    private LivingEntity armTarget;
+    private record ArmHit(LivingEntity target,float amount,net.minecraftforge.event.entity.living.LivingDamageEvent event) {
+        boolean valid(){return event==null || !event.isCanceled() && Float.isFinite(event.getAmount()) && event.getAmount()>0;}
+    }
+    private final java.util.List<ArmHit> pendingArmHits=new java.util.ArrayList<>();
     private net.minecraft.world.item.ItemStack sourceItem=net.minecraft.world.item.ItemStack.EMPTY;
     private Kind kind=Kind.DEMON;
     private int age,hand,frame;
@@ -49,6 +54,16 @@ public final class WitchCurseEntity extends Monster implements OwnableEntity {
         duplicates.forEach(WitchCurseEntity::finish);
         return existing!=null;
     }
+    /** Queue after a confirmed weapon hit; resolve outside the original damage transaction. */
+    public static void taintedHit(Player p,LivingEntity target,net.minecraftforge.event.entity.living.LivingDamageEvent event){
+        if(!(p.level() instanceof ServerLevel server)||target.level()!=server||!ArkCombat.canHit(p,target))return;
+        float amount=(float)(p.getAttributeValue(Attributes.ATTACK_DAMAGE)*5);
+        for(int hand=0;hand<2;hand++)if(!armExists(p,hand))spawn(p,Kind.ARM,p.getEyePosition(),amount,hand);
+        for(var entity:server.getAllEntities())
+            if(entity instanceof WitchCurseEntity arm && p.getUUID().equals(arm.owner) && arm.kind==Kind.ARM && arm.isAlive()){
+                arm.pendingArmHits.add(new ArmHit(target,amount,event));
+            }
+    }
     private static long count(Player p,Kind kind){long count=0;if(p.level() instanceof ServerLevel server)for(var entity:server.getAllEntities())if(entity instanceof WitchCurseEntity actor && actor.kind==kind && actor.isAlive())count++;return count;}
     public static void demon(Player p){if(count(p,Kind.DEMON)<2)spawn(p,Kind.DEMON,p.getEyePosition().add(p.getLookAngle().scale(12)),0,0);}
     public static void portal(Player p){if(count(p,Kind.PORTAL)<2){Vec3 v=new Vec3(p.getRandom().nextGaussian(),p.getRandom().nextGaussian(),p.getRandom().nextGaussian()).normalize();spawn(p,Kind.PORTAL,p.position().add(v.scale((270+p.getRandom().nextDouble()*150)/16)),0,0);}}
@@ -68,6 +83,13 @@ public final class WitchCurseEntity extends Monster implements OwnableEntity {
         if(isDeadOrDying())return;
         Player p=getOwner();if(p==null || !p.isAlive()){finish();return;}
         if(kind==Kind.ORB && Curse.of(p.getMainHandItem())!=Curse.LECHEROUS || kind==Kind.ARM && (Curse.of(p.getMainHandItem())!=Curse.TAINTED || !p.getMainHandItem().is(sourceItem.getItem()))){finish();return;}
+        if(kind==Kind.ARM && !pendingArmHits.isEmpty()){
+            var hits=new java.util.ArrayList<>(pendingArmHits);pendingArmHits.clear();
+            for(var hit:hits)if(hit.valid()&&hit.target().level()==level()&&ArkCombat.canHit(p,hit.target())){
+                armTarget=hit.target();p.getPersistentData().putLong("ArkWitchArmSwing",level().getGameTime()*3+25);
+                strike(p,hit.target(),hit.amount());
+            }
+        }
         setDeltaMovement(Vec3.ZERO);
         for(int i=0;i<3&&!isRemoved();i++){step(p);age++;}
         if(!isRemoved())publish();
@@ -105,14 +127,10 @@ public final class WitchCurseEntity extends Monster implements OwnableEntity {
                 angle*=Math.max(0,Math.min(1,ratio/.16));
                 Vec3 destination=swing?center.add(forward.scale(Math.sin(angle)*600/16)).add(up.scale(Math.cos(angle)*600/16)):
                     center.add(forward.scale((vertical*.6+180)/16)).add(0,-(330+vertical+(hand==1?540:0))/16,0);
-                Vec3 old=position();if(swing)setPos(position().lerp(destination,.19));
+                if(swing && armTarget!=null && armTarget.isAlive())destination=armTarget.getBoundingBox().getCenter();
+                if(swing)setPos(position().lerp(destination,.19));
                 Vec3 offset=destination.subtract(position());setPos(position().add(offset.normalize().scale(Math.min(offset.length(),.75+p.getDeltaMovement().length()))));
                 if(position().distanceTo(destination)>300/16d)setPos(destination);
-                damage=(float)(p.getAttributeValue(Attributes.ATTACK_DAMAGE)*5);
-                var geometry=TaintedGeometry.of(p,center,position(),hand,age,ratio,swing);
-                Vec3 bladeStart=geometry.blade().subtract(geometry.direction().scale(.5)),bladeEnd=geometry.blade().add(geometry.direction().scale(.5));
-                for(LivingEntity victim:level().getEntitiesOfClass(LivingEntity.class,new net.minecraft.world.phys.AABB(bladeStart,bladeEnd).inflate(60/32d),v->ArkCombat.enemy(p,v)))
-                    if(victim.getBoundingBox().inflate(60/32d).clip(bladeStart,bladeEnd).isPresent() || victim.getBoundingBox().inflate(60/32d).contains(bladeStart))strike(p,victim,damage);
             }
             case MANA -> {
                 if(age<50){if(velocity.length()<27/16d)velocity=velocity.scale(1.05);}

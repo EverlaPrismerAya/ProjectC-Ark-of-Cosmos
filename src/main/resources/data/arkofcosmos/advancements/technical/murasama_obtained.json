@@ -1,0 +1,12 @@
+{
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": ["arkofcosmos:murasama"] }
+        ]
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@
     "arkofcosmos:broken_biome_blade",
     "arkofcosmos:biome_blade",
     "arkofcosmos:true_biome_blade",
+    "arkofcosmos:murasama",
     { "id": "arkofcosmos:first_fractal", "required": false },
     { "id": "arkofcosmos:violence", "required": false },
     { "id": "arkofcosmos:homa_staff", "required": false }

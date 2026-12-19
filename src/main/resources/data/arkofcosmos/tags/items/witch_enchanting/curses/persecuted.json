@@ -1,19 +1,15 @@
 {
   "values": [
-    "minecraft:bow",
-    "minecraft:crossbow",
-    "minecraft:trident",
+    "#forge:tools/bows",
+    "#forge:tools/crossbows",
+    "#forge:tools/tridents",
     "#arkofcosmos:witch_enchanting/projectile",
     {
       "required": false,
       "id": "#goety:wands"
     },
     "#arkofcosmos:witch_enchanting/magic",
-    "#arkofcosmos:witch_enchanting/summon",
-    {
-      "required": false,
-      "id": "#goety:wands"
-    }
+    "#arkofcosmos:witch_enchanting/summon"
   ],
   "replace": false
 }

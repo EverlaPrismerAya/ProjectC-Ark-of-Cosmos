@@ -46,6 +46,10 @@ public final class CurseCombat {
         return null;
     }
     private static LivingEntity customOwner(Entity e){
+        if(e instanceof MurasamaEntity a)return a.getOwner();
+        if(e instanceof ZenithEntity a)return a.getOwner();
+        if(e instanceof FirstFractalEntity a)return a.getOwner();
+        if(e instanceof BejeweledBoltEntity a)return a.getOwner();
         if(e instanceof ViolenceEntity a)return a.owner();
         if(e instanceof OldOneEntity a)return a.owner();if(e instanceof ArkAttackEntity a)return a.curseOwner();if(e instanceof GalaxiaEntity a)return a.curseOwner();
         if(e instanceof ElementsEntity a)return a.curseOwner();if(e instanceof AncientsEntity a)return a.curseOwner();
@@ -53,6 +57,10 @@ public final class CurseCombat {
         if(e instanceof BiomeEntity a)return a.curseOwner();if(e instanceof TrueBiomeEntity a)return a.curseOwner();return null;
     }
     private static ItemStack customWeapon(Entity e){
+        if(e instanceof MurasamaEntity a)return a.weapon();
+        if(e instanceof ZenithEntity a)return a.weapon();
+        if(e instanceof FirstFractalEntity a)return a.weapon();
+        if(e instanceof BejeweledBoltEntity a)return a.weapon();
         if(e instanceof ViolenceEntity a)return a.weapon();
         if(e instanceof OldOneEntity a)return a.weapon();if(e instanceof ArkAttackEntity a)return a.weapon();if(e instanceof GalaxiaEntity a)return a.weapon();
         if(e instanceof ElementsEntity a)return a.weapon();if(e instanceof AncientsEntity a)return a.weapon();
@@ -72,14 +80,6 @@ public final class CurseCombat {
             var parent=projectile.getOwner().getPersistentData();
             if(parent.contains(SNAP))data.put(SNAP,parent.getCompound(SNAP).copy());
             data.putLong("ArkWitchBorn",parent.getLong("ArkWitchBorn"));return;
-        }
-        if(Curse.of(item)==Curse.TAINTED && (e instanceof Projectile || custom!=null)){
-            use(p,p.getMainHandItem());
-            event.setCanceled(true);
-            if(e instanceof net.minecraft.world.entity.projectile.ThrownTrident trident && !p.getAbilities().instabuild) {
-                ItemStack returned=item.copy();returned.setCount(1);if(!p.getInventory().add(returned))p.drop(returned,false);
-            }
-            return;
         }
         if(Curse.of(item)!=null){
             if(custom==null)use(p,item);
@@ -113,14 +113,17 @@ public final class CurseCombat {
                 Entity direct=source.getDirectEntity();long born=direct==null?0:direct.getPersistentData().getLong("ArkWitchBorn");
                 factor=CurseMath.hellbound((p.level().getGameTime()-born)*3d);
             }
-            case TAINTED -> {if(source.getDirectEntity()!=source.getEntity())return 0;}
             default -> {}
         }
         return (float)(amount*factor);
     }
-    public static void hit(LivingEntity victim,DamageSource source,float damage){
-        Player p=owner(source.getEntity());if(p==null || damage<=0)return;
+    public static void hit(LivingEntity victim,DamageSource source,float damage){hit(victim,source,damage,null);}
+    private static void hit(LivingEntity victim,DamageSource source,float damage,LivingDamageEvent event){
+        Player p=owner(source.getEntity());if(p==null || !Float.isFinite(damage) || damage<=0)return;
         Curse curse=Curse.of(weapon(source));if(curse==null)return;
+        if(curse==Curse.TAINTED && Curse.TAINTED.accepts(weapon(source))
+                && Curse.of(p.getMainHandItem())==Curse.TAINTED && p.getMainHandItem().is(weapon(source).getItem()))
+            WitchCurseEntity.taintedHit(p,victim,event);
         if(curse==Curse.WITHERING)state(p).withering+=damage*400/p.getMaxHealth();
         if(curse==Curse.AFLAME && victim.isAlive() && CalamitasContent.ENABLED){
             WitchFlames.apply(victim,40,p);
@@ -132,7 +135,7 @@ public final class CurseCombat {
     public static void nativeDamage(LivingDamageEvent event){
         if(ArkDamage.compatibilityEvent(event))return;
         if(event.getEntity() instanceof WitchCurseEntity actor)event.setAmount(actor.capDamage(event.getAmount()));
-        hit(event.getEntity(),event.getSource(),event.getAmount());
+        hit(event.getEntity(),event.getSource(),event.getAmount(),event);
         if(event.getEntity() instanceof Player p)event.setAmount(incoming(p,event.getAmount()));
     }
     public static float incoming(Player p,float amount){
@@ -148,7 +151,6 @@ public final class CurseCombat {
         if(p.level().isClientSide || p.isSpectator())return;
         State s=state(p);long now=p.level().getGameTime();Curse selected=Curse.of(item);if(selected==null || s.hitUse==now)return;s.hitUse=now;s.used=now;
         Curse curse=Curse.of(item);if(curse==null)return;
-        if(curse==Curse.TAINTED)p.getPersistentData().putLong("ArkWitchArmSwing",now*3+25);
         if(curse==Curse.EPHEMERAL){double frames=60/Math.max(.1,p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED));
             item.getOrCreateTag().putFloat("ArkWitchCharge",(float)CurseMath.discharge(item.getOrCreateTag().getFloat("ArkWitchCharge"),frames));}
         if(curse==Curse.INDIGNANT)WitchCurseEntity.demon(p);

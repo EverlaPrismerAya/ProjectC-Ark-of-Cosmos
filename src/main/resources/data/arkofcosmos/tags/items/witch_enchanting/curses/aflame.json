@@ -2,19 +2,28 @@
   "values": [
     "#arkofcosmos:witch_enchanting/swords",
     "#minecraft:axes",
-    "minecraft:trident",
+    "#forge:tools/tridents",
     "#arkofcosmos:witch_enchanting/melee",
-    "minecraft:bow",
-    "minecraft:crossbow",
-    "minecraft:trident",
+    "#forge:tools/bows",
+    "#forge:tools/crossbows",
     "#arkofcosmos:witch_enchanting/projectile",
     {
       "required": false,
       "id": "#goety:wands"
     },
     "#arkofcosmos:witch_enchanting/magic",
-    {"required": false,"id": "goety_revelation:gungnir"},
-    {"required": false,"id": "goety_revelation:bow_of_revelation"}
+    {
+      "required": false,
+      "id": "goety_revelation:gungnir"
+    },
+    {
+      "required": false,
+      "id": "goety_revelation:bow_of_revelation"
+    },
+    {
+      "id": "#forge:tools/axes",
+      "required": false
+    }
   ],
   "replace": false
 }

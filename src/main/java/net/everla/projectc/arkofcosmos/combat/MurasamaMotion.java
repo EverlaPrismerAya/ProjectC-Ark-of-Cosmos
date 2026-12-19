@@ -1,6 +1,7 @@
 package net.everla.projectc.arkofcosmos.combat;
 
 import net.everla.projectc.arkofcosmos.util.AttackFrame;
+import net.everla.projectc.arkofcosmos.item.MurasamaItem;
 import net.minecraft.world.phys.*;
 
 /** Calamity's 60 Hz, 14-frame holdout, at 32 source pixels per block. */
@@ -9,7 +10,7 @@ public final class MurasamaMotion {
     public static final double PIXELS_PER_BLOCK=32;
     public static final double CENTER_OFFSET=80/PIXELS_PER_BLOCK;
     public static double reach(net.minecraft.world.entity.player.Player player,net.minecraft.world.item.ItemStack weapon){
-        return ratio(PlayerWeaponDamage.attributeValue(player,weapon,net.minecraftforge.common.ForgeMod.ENTITY_REACH.get()),3);
+        return ratio(PlayerWeaponDamage.attributeValue(player,weapon,net.minecraftforge.common.ForgeMod.ENTITY_REACH.get()),3)*(MurasamaItem.empowered(weapon)?3:1);
     }
     public static double speed(net.minecraft.world.entity.player.Player player,net.minecraft.world.item.ItemStack weapon){
         return ratio(PlayerWeaponDamage.attributeValue(player,weapon,net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED),4);
@@ -17,7 +18,7 @@ public final class MurasamaMotion {
     private static double ratio(double value,double baseline){return Double.isFinite(value)?Math.max(.01,value/baseline):1;}
     public static int frame(int step){return (10+step/3)%14;}
     public static boolean slashing(int frame){return frame==10||frame==0||frame==6;}
-    public static float damage(int frame){return frame==6?12:8;}
+    public static float damage(int frame,net.minecraft.world.item.ItemStack weapon){return MurasamaItem.damage(weapon)*(frame==6?1.5f:1);}
     public static double halfSize(int frame){return (frame==6?168:108)/PIXELS_PER_BLOCK;}
     public static double roll(int frame){return Math.toRadians(frame==10?20:frame==0?-20:0);}
     public static AttackFrame plane(AttackFrame view,int frame){

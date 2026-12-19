@@ -4,6 +4,7 @@ import java.util.UUID;
 import net.everla.projectc.arkofcosmos.mixin.compact.attributeslib.AttributesLibAttackStrengthAccessor;
 import net.everla.projectc.arkofcosmos.*;
 import net.everla.projectc.arkofcosmos.combat.*;
+import net.everla.projectc.arkofcosmos.item.MurasamaItem;
 import net.everla.projectc.arkofcosmos.util.AttackFrame;
 import net.minecraft.nbt.*;
 import net.minecraft.network.protocol.Packet;
@@ -33,7 +34,7 @@ public final class MurasamaEntity extends Entity implements OwnableEntity {
     public ItemStack weapon(){return weapon;}
     public static MurasamaEntity launch(ServerPlayer p){
         var a=new MurasamaEntity(ArkOfCosmos.MURASAMA_ATTACK.get(),p.level());a.owner=p.getUUID();a.ownerId=p.getId();
-        a.source=p.getMainHandItem();a.weapon=a.source.copy();a.plane=MurasamaMotion.plane(AttackFrame.capture(p),10);
+        a.source=p.getMainHandItem();MurasamaItem.updateProgress(a.source,p);a.weapon=a.source.copy();a.plane=MurasamaMotion.plane(AttackFrame.capture(p),10);
         a.reach=MurasamaMotion.reach(p,a.weapon);a.attackSpeed=MurasamaMotion.speed(p,a.weapon);a.locate(p);a.publish();p.level().addFreshEntity(a);return a;
     }
     @Override protected void defineSynchedData(){entityData.define(VIEW,new CompoundTag());}
@@ -53,6 +54,7 @@ public final class MurasamaEntity extends Entity implements OwnableEntity {
         if(!(getOwner() instanceof ServerPlayer p)||!WeaponUser.active(p)||p.getMainHandItem()!=source||!MurasamaCombat.unlocked(p)){
             if(getOwner() instanceof ServerPlayer p)MurasamaCombat.clear(p);discard();return;
         }
+        MurasamaItem.updateProgress(weapon,p);
         reach=MurasamaMotion.reach(p,weapon);
         attackSpeed=MurasamaMotion.speed(p,weapon);
         for(int sub=0;sub<3;sub++){
@@ -76,8 +78,8 @@ public final class MurasamaEntity extends Entity implements OwnableEntity {
         int hitIndex=0;
         for(var t:level().getEntitiesOfClass(LivingEntity.class,getBoundingBox().inflate(Math.sqrt(2*half*half+.25)),target->WeaponUser.canHit(p,target))){
             if(!MurasamaCombat.canHit(t.getUUID(),now)||!MurasamaMotion.intersects(t.getBoundingBox(),position(),plane,slashFrame,reach))continue;
-            float damage=PlayerWeaponDamage.scale(p,weapon,MurasamaMotion.damage(slashFrame))+EnchantmentHelper.getDamageBonus(weapon,t.getMobType());
-            if(!nativeHurt(t,WeaponUser.source(this,p),damage))continue;
+            float damage=PlayerWeaponDamage.scale(p,weapon,MurasamaMotion.damage(slashFrame,weapon))+EnchantmentHelper.getDamageBonus(weapon,t.getMobType());
+            if(!(MurasamaItem.usesArkDamage(p)?ArkDamage.hurt(t,WeaponUser.source(this,p),damage):nativeHurt(t,WeaponUser.source(this,p),damage)))continue;
             MurasamaCombat.hit(t.getUUID(),now,attackSpeed);p.setLastHurtMob(t);
             int fire=weapon.getEnchantmentLevel(Enchantments.FIRE_ASPECT);if(fire>0)t.setSecondsOnFire(fire*4);
             EnchantmentHelper.doPostHurtEffects(t,p);

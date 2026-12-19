@@ -9,6 +9,24 @@
     "arkofcosmos:broken_biome_blade",
     "arkofcosmos:biome_blade",
     "arkofcosmos:true_biome_blade",
-    "arkofcosmos:ark_of_the_old_one"
+    "arkofcosmos:ark_of_the_old_one",
+    "arkofcosmos:murasama",
+    "arkofcosmos:zenith",
+    {
+      "id": "arkofcosmos:first_fractal",
+      "required": false
+    },
+    "arkofcosmos:procedure_sword",
+    "arkofcosmos:sirius",
+    {
+      "id": "arkofcosmos:mistilteinn",
+      "required": false
+    },
+    {
+      "id": "arkofcosmos:violence",
+      "required": false
+    },
+    "arkofcosmos:copper_sword",
+    "arkofcosmos:copper_axe"
   ]
 }

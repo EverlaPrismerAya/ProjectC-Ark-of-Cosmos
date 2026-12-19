@@ -2,7 +2,7 @@
   "values": [
     "#arkofcosmos:witch_enchanting/swords",
     "#minecraft:axes",
-    "minecraft:trident",
+    "#forge:tools/tridents",
     "#arkofcosmos:witch_enchanting/melee",
     {
       "required": false,
@@ -17,7 +17,14 @@
       "required": false,
       "id": "goety_revelation:bow_of_revelation"
     },
-    { "id": "arkofcosmos:violence", "required": false }
+    {
+      "id": "arkofcosmos:violence",
+      "required": false
+    },
+    {
+      "id": "#forge:tools/axes",
+      "required": false
+    }
   ],
   "replace": false
 }

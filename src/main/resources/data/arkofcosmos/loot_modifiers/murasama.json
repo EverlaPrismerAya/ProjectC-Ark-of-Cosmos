@@ -2,12 +2,12 @@
   "type": "arkofcosmos:murasama",
   "conditions": [
     {
-      "condition": "forge:loot_table_id",
-      "loot_table_id": "minecraft:chests/stronghold_library"
-    },
-    {
-      "condition": "minecraft:random_chance",
-      "chance": 0.125
+      "condition": "minecraft:any_of",
+      "terms": [
+        { "condition": "forge:loot_table_id", "loot_table_id": "minecraft:chests/stronghold_library" },
+        { "condition": "forge:loot_table_id", "loot_table_id": "minecraft:chests/stronghold_corridor" },
+        { "condition": "forge:loot_table_id", "loot_table_id": "minecraft:chests/stronghold_crossing" }
+      ]
     }
   ]
 }

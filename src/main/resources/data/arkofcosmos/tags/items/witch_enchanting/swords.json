@@ -9,6 +9,10 @@
     "arkofcosmos:iron_spear",
     "arkofcosmos:golden_spear",
     "arkofcosmos:diamond_spear",
-    "arkofcosmos:netherite_spear"
+    "arkofcosmos:netherite_spear",
+    {
+      "id": "#forge:tools/swords",
+      "required": false
+    }
   ]
 }

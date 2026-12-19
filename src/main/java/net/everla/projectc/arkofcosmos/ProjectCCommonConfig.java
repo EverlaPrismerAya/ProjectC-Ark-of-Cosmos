@@ -76,6 +76,14 @@ public final class ProjectCCommonConfig {
         define(b,"shield_capacity",30,0,1000000,"Sirius shield base capacity before the maximum-health bonus");
         define(b,"shield_max_health_ratio",.5,0,1000000,"Sirius shield maximum-health multiplier at activation; 0.5 = 50%");
         b.pop();
+        b.push("murasama");
+        define(b,"base_damage",8,.01,1000000,"Panel damage before empowerment; also sets the first two slashes, with 1.5x damage on the third slash");
+        flag(b,"empowerment_enabled",true,"Enable empowered damage and triple slash range for players who have defeated the Supreme Mahou Tsukai");
+        define(b,"loot_chance",.1,0,1,"Stronghold chest fallback chance after the personal first-chest guarantee is spent and before the hidden acquisition advancement is earned; does not change the guaranteed first chest");
+        define(b,"empowered_base_damage",22,.01,1000000,"Panel damage while empowered; the third slash deals 1.5x this value");
+        flag(b,"empowered_ark_damage",true,"Use ArkDamage while empowerment is enabled and the wielder has defeated the Supreme Mahou Tsukai");
+        flag(b,"always_ark_damage",false,"Always use ArkDamage, overriding empowered_ark_damage and ignoring empowerment eligibility; does not grant empowered damage or range");
+        b.pop();
         String[] ids={"fractured_ark","ark_of_the_ancients","ark_of_the_elements","ark_of_cosmos","ark_of_the_old_one","broken_biome_blade","biome_blade","true_biome_blade","galaxia","violence","rancor","gruesome_eminence","bejeweled_staff","first_fractal","zenith"};
         double[] damage={4,6,7,16,20,5,7,9.5,16,24.25,18,36,8,19,19};
         for(int i=0;i<ids.length;i++) {
@@ -130,6 +138,7 @@ public final class ProjectCCommonConfig {
     public static double value(String key) { return current.get(key); }
     public static double boost(String system,String key) { return value("combat_boost."+system+"."+key); }
     public static double calamitasValue(String key) { return value("boss.calamitas."+key); }
+    public static double murasamaValue(String key) { return value("weapons.murasama."+key); }
     public static double calamitasDamage(String skill,double sourceDamage) {
         return sourceDamage*calamitasValue("damage_multiplier")*calamitasValue("skills."+skill);
     }

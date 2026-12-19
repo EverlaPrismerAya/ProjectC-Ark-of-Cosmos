@@ -38,5 +38,14 @@ public final class WitchSouls {
         return net.everla.projectc.arkofcosmos.combat.HaloCompat.equipped(p,"halo_of_the_end")?Math.min(1,cost):cost;
     }
     /** Shared magic-weapon debit: creative casting needs no soul container or balance. */
-    public static boolean pay(Player p,int amount){if(p.getAbilities().instabuild)return true;amount=cost(p,amount);if(amount==0)return true;if(!active(p)||current(p)<amount)return false;debit(p,amount);return true;}
+    public static boolean pay(Player p,int amount){return pay(p,amount,ItemStack.EMPTY);}
+    public static boolean pay(Player p,int amount,ItemStack weapon){
+        if(p.getAbilities().instabuild)return true;
+        boolean oblatory=Curse.of(weapon)==Curse.OBLATORY&&active(p);
+        amount=cost(p,amount);if(oblatory)amount=CurseMath.soulCost(amount);
+        if(amount==0)return true;if(!active(p)||current(p)<amount)return false;
+        int before=current(p);debit(p,amount);
+        if(oblatory&&current(p)<before&&p.getRandom().nextBoolean())CurseCombat.selfDamage(p,5);
+        return true;
+    }
 }

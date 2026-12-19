@@ -1,7 +1,16 @@
 {
+  "replace": false,
   "values": [
-    "minecraft:trident",
-    "#arkofcosmos:witch_enchanting/melee_projectile"
-  ],
-  "replace": false
+    "#minecraft:swords",
+    "#minecraft:axes",
+    "#forge:tools/tridents",
+    {
+      "id": "#forge:tools/swords",
+      "required": false
+    },
+    {
+      "id": "#forge:tools/axes",
+      "required": false
+    }
+  ]
 }

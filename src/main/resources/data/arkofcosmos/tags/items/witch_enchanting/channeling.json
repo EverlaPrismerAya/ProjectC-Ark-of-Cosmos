@@ -1,4 +1,13 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "arkofcosmos:murasama",
+    "arkofcosmos:zenith",
+    {
+      "id": "arkofcosmos:bejeweled_staff",
+      "required": false
+    },
+    "#forge:tools/bows",
+    "#forge:tools/crossbows"
+  ]
 }

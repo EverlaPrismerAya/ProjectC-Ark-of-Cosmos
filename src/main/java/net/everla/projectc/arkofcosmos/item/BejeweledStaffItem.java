@@ -18,7 +18,7 @@ public final class BejeweledStaffItem extends SoulMagicWeaponItem {
     private boolean volley(Player player,ItemStack stack,boolean first,double now){
         double next=NEXT.getOrDefault(player,now);
         if(now<next)return true;
-        if(!WitchSouls.pay(player,soulCost(stack)))return false;
+        if(!WitchSouls.pay(player,soulCost(stack),stack))return false;
         NEXT.put(player,(first?now:Math.max(next,now-2))+Math.max(1,22/speedScale(stack,player)));
         BejeweledBoltEntity.cast(player,stack,damage(stack,player));
         return true;
