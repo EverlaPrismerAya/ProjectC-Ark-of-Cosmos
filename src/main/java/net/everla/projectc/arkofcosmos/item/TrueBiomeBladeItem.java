@@ -31,7 +31,8 @@ public final class TrueBiomeBladeItem extends SwordItem {
     @Override public boolean isDamageable(ItemStack stack){return false;}
     @Override public boolean onLeftClickEntity(ItemStack stack,Player p,Entity e){return true;}
     @Override public InteractionResultHolder<ItemStack> use(Level l,Player p,InteractionHand h){return InteractionResultHolder.success(p.getItemInHand(h));}
-    @Override public Component getName(ItemStack s){return Component.translatable(getDescriptionId()).withStyle(style->style.withColor(0xFF69B4));}
+    @Override public net.minecraft.world.item.Rarity getRarity(ItemStack stack) { return CalamityRarity.CYAN.rarity; }
+    @Override public Component getName(ItemStack s) { return CalamityRarity.CYAN.name(getDescriptionId(s)); }
     @Override public void appendHoverText(ItemStack s,Level l,List<Component> lines,TooltipFlag flag){
         int a=main(s),b=secondary(s);
         lines.add(Component.translatable("true_biome.main",Component.translatable("true_biome.mode."+a)).withStyle(style->style.withColor(TrueBiomeRules.COLOR[a])));

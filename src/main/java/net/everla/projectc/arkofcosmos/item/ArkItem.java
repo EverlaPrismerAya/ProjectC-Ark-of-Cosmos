@@ -33,9 +33,8 @@ public final class ArkItem extends SwordItem {
         return enchantment != Enchantments.UNBREAKING && enchantment != Enchantments.MENDING && enchantment.category.canEnchant(this);
     }
     @Override public boolean hurtEnemy(ItemStack stack, net.minecraft.world.entity.LivingEntity target, net.minecraft.world.entity.LivingEntity attacker) { return true; }
-    @Override public Component getName(ItemStack stack) {
-        return Component.empty().append(Component.translatable(getDescriptionId(stack)).withStyle(style -> style.withColor(0x6C2DC7)));
-    }
+    @Override public net.minecraft.world.item.Rarity getRarity(ItemStack stack) { return CalamityRarity.BURNISHED_AURIC.rarity; }
+    @Override public Component getName(ItemStack stack) { return CalamityRarity.BURNISHED_AURIC.name(getDescriptionId(stack)); }
     public static int charge(ItemStack stack) { return stack.hasTag() ? stack.getTag().getInt("ArkCharge") : 0; }
     public static void charge(ItemStack stack, int amount) { stack.getOrCreateTag().putInt("ArkCharge", Math.max(0, Math.min(ArkWeaponRules.MAX_CHARGE, amount))); }
     public static int cooldown(ItemStack stack) { return stack.hasTag() ? stack.getTag().getInt("ArkParryCooldown") : 0; }

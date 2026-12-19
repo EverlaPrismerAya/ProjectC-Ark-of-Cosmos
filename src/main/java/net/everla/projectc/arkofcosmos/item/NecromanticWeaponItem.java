@@ -12,7 +12,8 @@ import java.util.List;
 public final class NecromanticWeaponItem extends SoulMagicWeaponItem {
     public final boolean rancor;
     public NecromanticWeaponItem(boolean rancor){super(rancor?"rancor":"gruesome_eminence",new Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());this.rancor=rancor;}
-    @Override public Component getName(ItemStack stack){return Component.translatable(getDescriptionId(stack)).withStyle(style->style.withColor(0x6C2DC7));}
+    @Override public net.minecraft.world.item.Rarity getRarity(ItemStack stack) { return CalamityRarity.CALAMITY_RED.rarity; }
+    @Override public Component getName(ItemStack stack) { return CalamityRarity.CALAMITY_RED.name(getDescriptionId(stack)); }
     @Override public int getUseDuration(ItemStack stack){return 72000;}
     @Override public UseAnim getUseAnimation(ItemStack stack){return rancor?UseAnim.BOW:UseAnim.NONE;}
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player player,InteractionHand hand){

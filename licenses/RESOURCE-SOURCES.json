@@ -7262,6 +7262,22 @@
         ],
         "atlas_sha256": "b7d68955a87e3a7d77ebf0f7c7e4da75c04877d704db1db1355d228aba97a8a6"
       }
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/rarity_glow.png",
+      "sha256": "26384fa3267ad12b26019b5d145056dd88c85cc14ef72360b90c249057ff9b93",
+      "project": "CalamityModPublic / Calamity Team",
+      "path": "ExtraTextures/UI/CrystalTextGlow.png",
+      "commit": "1a8cebd27ec5615316b78f71973446b5528d2b78",
+      "conversion": "Unmodified Calamity 2.2.2 rarity sprite; reused after SHA-256 deduplication"
+    },
+    {
+      "file": "src/main/resources/assets/arkofcosmos/textures/fx/rarity_sparkle.png",
+      "sha256": "00b69f6e99ee3166f33c1337af3fae8adba2806f16ccc095639cebe9b4d250e8",
+      "project": "CalamityModPublic / Calamity Team",
+      "path": "ExtraTextures/UI/CrystalTextSparkle.png",
+      "commit": "1a8cebd27ec5615316b78f71973446b5528d2b78",
+      "conversion": "Unmodified Calamity 2.2.2 rarity sprite; reused after SHA-256 deduplication"
     }
   ],
   "supreme_calamitas_dialogue": [

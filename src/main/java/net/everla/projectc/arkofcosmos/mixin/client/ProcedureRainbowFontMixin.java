@@ -1,6 +1,7 @@
 package net.everla.projectc.arkofcosmos.mixin.client;
 
 import net.everla.projectc.arkofcosmos.item.ProcedureRarity;
+import net.everla.projectc.arkofcosmos.client.CalamityRarityRenderer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Style;
@@ -30,6 +31,11 @@ public abstract class ProcedureRainbowFontMixin {
     private void ark$procedurerenderSuperearth(FormattedCharSequence text, float x, float y,
             int color, boolean shadow, Matrix4f matrix, MultiBufferSource buffers,
             Font.DisplayMode mode, int background, int light, CallbackInfoReturnable<Integer> callback) {
+        if (CalamityRarityRenderer.marked(text)) {
+            callback.setReturnValue(CalamityRarityRenderer.draw((Font)(Object)this, text, x, y, color, shadow,
+                    matrix, buffers, mode, background, light));
+            return;
+        }
         boolean[] marked = {false};
         text.accept((index, style, codePoint) -> {
             marked[0] = ark$procedureisAnimated(style);

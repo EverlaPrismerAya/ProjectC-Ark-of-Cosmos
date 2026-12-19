@@ -1,0 +1,13 @@
+// Opt-in client check. Run: gradlew --offline -I gradle/rarity-client.gradle runClient
+gradle.beforeProject { project -> project.layout.buildDirectory.set(new File(project.projectDir, 'build/rarity-client-check')) }
+allprojects {
+    afterEvaluate {
+        sourceSets.main.java.srcDir 'gradle/rarity'
+        minecraft.runs.named('client') {
+            property 'ark.rarityCheck', 'true'
+            workingDirectory project.file('build/rarity-preview')
+            args '--width', '1280', '--height', '900'
+        }
+        tasks.withType(JavaExec).configureEach { maxHeapSize = '2048m' }
+    }
+}

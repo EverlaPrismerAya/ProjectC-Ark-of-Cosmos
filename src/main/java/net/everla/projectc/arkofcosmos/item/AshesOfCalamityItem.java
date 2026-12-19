@@ -7,8 +7,6 @@ import net.minecraft.world.item.ItemStack;
 public final class AshesOfCalamityItem extends Item {
     public AshesOfCalamityItem() { super(new Properties()); }
 
-    @Override public Component getName(ItemStack stack) {
-        // Calamity AshesofCalamity uses Terraria rarity 7 (Lime: RGB 150, 255, 10).
-        return Component.translatable(getDescriptionId(stack)).withStyle(style -> style.withColor(0x96FF0A));
-    }
+    @Override public net.minecraft.world.item.Rarity getRarity(ItemStack stack) { return CalamityRarity.LIME.rarity; }
+    @Override public Component getName(ItemStack stack) { return CalamityRarity.LIME.name(getDescriptionId(stack)); }
 }

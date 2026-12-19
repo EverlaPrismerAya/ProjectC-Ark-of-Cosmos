@@ -38,7 +38,8 @@ public final class FracturedArkItem extends SwordItem {
         if (!level.isClientSide && entity instanceof Player player && cooldown(stack) != ArkCombat.parryCooldown(player, stack))
             stack.getOrCreateTag().putInt("ArkParryCooldown", ArkCombat.parryCooldown(player, stack));
     }
-    @Override public Component getName(ItemStack stack) { return Component.translatable(getDescriptionId()).withStyle(s -> s.withColor(0xFF8080)); }
+    @Override public net.minecraft.world.item.Rarity getRarity(ItemStack stack) { return CalamityRarity.LIGHT_RED.rarity; }
+    @Override public Component getName(ItemStack stack) { return CalamityRarity.LIGHT_RED.name(getDescriptionId(stack)); }
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("fractured.parry", Component.keybind("key.use")).withStyle(s -> s.withColor(0x6495ED)));
         lines.add(Component.translatable("fractured.window").withStyle(s -> s.withColor(0x6495ED)));

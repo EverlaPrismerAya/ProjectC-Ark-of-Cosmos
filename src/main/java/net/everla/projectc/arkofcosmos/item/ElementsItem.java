@@ -40,7 +40,8 @@ public final class ElementsItem extends SwordItem {
             if(cooldown(stack)!=remaining)stack.getOrCreateTag().putInt("ElementsCooldown",remaining);
         }
     }
-    @Override public Component getName(ItemStack stack) { return Component.translatable(getDescriptionId()).withStyle(s->s.withColor(0xA335EE)); }
+    @Override public net.minecraft.world.item.Rarity getRarity(ItemStack stack) { return CalamityRarity.PURPLE.rarity; }
+    @Override public Component getName(ItemStack stack) { return CalamityRarity.PURPLE.name(getDescriptionId(stack)); }
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("elements.combo",Component.keybind("key.attack")).withStyle(s->s.withColor(0xDC143C)));
         lines.add(Component.translatable("elements.snap").withStyle(s->s.withColor(0xDC143C)));

@@ -25,7 +25,8 @@ public final class ZenithItem extends SwordItem {
                 "Weapon modifier",ProjectCCommonConfig.damage("zenith")-1,AttributeModifier.Operation.ADDITION));
     }
     @Override public boolean onLeftClickEntity(ItemStack stack,Player player,Entity target) { return true; }
-    @Override public Component getName(ItemStack stack) { return super.getName(stack).copy().withStyle(s->s.withColor(0x6C2DC7)); }
+    @Override public net.minecraft.world.item.Rarity getRarity(ItemStack stack) { return CalamityRarity.BURNISHED_AURIC.rarity; }
+    @Override public Component getName(ItemStack stack) { return CalamityRarity.BURNISHED_AURIC.name(getDescriptionId(stack)); }
     @Override public void appendHoverText(ItemStack stack,Level level,List<Component> lines,TooltipFlag flag) {
         InnateEnchantment.appendTooltip(stack,lines);
         lines.add(Component.translatable("zenith.use",Component.keybind("key.attack")).withStyle(net.minecraft.ChatFormatting.GRAY));

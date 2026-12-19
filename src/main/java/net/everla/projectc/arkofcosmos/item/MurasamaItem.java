@@ -4,7 +4,6 @@ import com.google.common.collect.*;
 import java.util.List;
 import net.everla.projectc.arkofcosmos.ProjectCCommonConfig;
 import net.everla.projectc.arkofcosmos.combat.MahouProgress;
-import net.everla.projectc.arkofcosmos.calamity.combat.GalaxiaRules;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
@@ -30,9 +29,8 @@ public final class MurasamaItem extends SwordItem {
     @Override public void inventoryTick(ItemStack stack,Level level,Entity entity,int slot,boolean selected){
         if(!level.isClientSide&&entity instanceof Player player)updateProgress(stack,player);
     }
-    @Override public Component getName(ItemStack stack){
-        return Component.empty().append(Component.translatable(getDescriptionId(stack)).withStyle(style->style.withColor(GalaxiaRules.NAME_COLOR)));
-    }
+    @Override public net.minecraft.world.item.Rarity getRarity(ItemStack stack) { return CalamityRarity.COSMIC_PURPLE.rarity; }
+    @Override public Component getName(ItemStack stack) { return CalamityRarity.COSMIC_PURPLE.name(getDescriptionId(stack)); }
     @Override public boolean isDamageable(ItemStack stack){return false;}
     @Override public boolean isEnchantable(ItemStack stack){return stack.getCount()==1;}
     @Override public boolean canApplyAtEnchantingTable(ItemStack stack,Enchantment enchantment){

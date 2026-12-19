@@ -21,7 +21,8 @@ public final class BiomeBladeItem extends SwordItem {
     // Read legacy stored attunement only when the main slot is empty.
     public static int main(ItemStack s){int a=slot(s,"MendedMain");return a>=0?a:slot(s,"MendedSecondary");}
     public static void select(ItemStack s,int mode){s.getOrCreateTag().putInt("MendedMain",mode);s.getOrCreateTag().remove("MendedSecondary");}
-    @Override public Component getName(ItemStack s){return Component.translatable(getDescriptionId()).withStyle(style->style.withColor(0xFF9696));}
+    @Override public net.minecraft.world.item.Rarity getRarity(ItemStack stack) { return CalamityRarity.LIGHT_PURPLE.rarity; }
+    @Override public Component getName(ItemStack s) { return CalamityRarity.LIGHT_PURPLE.name(getDescriptionId(s)); }
     @Override public com.google.common.collect.Multimap<Attribute,AttributeModifier> getAttributeModifiers(EquipmentSlot slot,ItemStack s){
         return slot==EquipmentSlot.MAINHAND?com.google.common.collect.ImmutableMultimap.of(Attributes.ATTACK_DAMAGE,new AttributeModifier(BASE_ATTACK_DAMAGE_UUID,"Weapon modifier",BiomeRules.base(main(s))-1,AttributeModifier.Operation.ADDITION)):super.getAttributeModifiers(slot,s);
     }

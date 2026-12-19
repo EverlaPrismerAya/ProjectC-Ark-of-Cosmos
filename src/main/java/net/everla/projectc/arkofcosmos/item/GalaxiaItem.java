@@ -23,10 +23,8 @@ public final class GalaxiaItem extends SwordItem {
                 new net.minecraft.world.entity.ai.attributes.AttributeModifier(BASE_ATTACK_DAMAGE_UUID,"Weapon modifier",net.everla.projectc.arkofcosmos.calamity.combat.GalaxiaRules.base(mode(stack))-1,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION));
     }
     @Override public boolean isDamageable(ItemStack stack) { return false; }
-    @Override public Component getName(ItemStack stack) {
-        return Component.empty().append(Component.translatable(getDescriptionId(stack))
-                .withStyle(style -> style.withColor(GalaxiaRules.NAME_COLOR)));
-    }
+    @Override public net.minecraft.world.item.Rarity getRarity(ItemStack stack) { return CalamityRarity.TURQUOISE.rarity; }
+    @Override public Component getName(ItemStack stack) { return CalamityRarity.TURQUOISE.name(getDescriptionId(stack)); }
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         return InteractionResultHolder.success(player.getItemInHand(hand));
     }

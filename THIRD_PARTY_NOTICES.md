@@ -258,6 +258,12 @@ The administrator-only acquisition Sword of Procedure is ported from the user-pr
 
 The Zenith sword texture (`Item_4956`), native trail mask (`Extra_201`) and swing sound (`Item_169`) were decoded from the user-provided local Terraria installation. Arc motion, cadence, historical blade collision and fading are adapted from item 4956, projectile 933 and `FinalFractalHelper` in the current local executable; its SHA-256 is recorded separately as `zenith_source` in `licenses/RESOURCE-SOURCES.json`. The Java adaptation uses three-dimensional aim-relative planes and ArkDamage. Random sword appearances use eligible item sprites already loaded by Minecraft and its resource packs; no third-party mod sword textures are copied into this distribution. Re-Logic and the original authors retain all rights to Terraria assets and source algorithms; they are not relicensed under GPL.
 
+## Calamity 2.2 rarity text
+
+`item/CalamityRarity.java` 的分配及 `client/CalamityRarityRenderer.java` 的宇宙紫、圣金、灾厄红效果依据 CalamityModPublic 2.2.2，固定提交 `1a8cebd27ec5615316b78f71973446b5528d2b78`：`Rarities/CosmicPurple.cs`、`BurnishedAuric.cs`、`CalamityRed.cs`、各物品的 `SetDefaults` 及 `Items/CalamityGlobalItem.cs` 的天顶剑稀有度覆盖。脉动光晕、金色逐字扫光及偶发青色闪光、红色火焰偏移为原算法的 Minecraft 字体适配；Terraria 字体像素偏移以 0.5 倍换算到 GUI 像素。`textures/fx/rarity_glow.png` 和 `rarity_sparkle.png` 分别逐字节复用 `ExtraTextures/UI/CrystalTextGlow.png` 和 `CrystalTextSparkle.png`，导入前已按 SHA-256 去重。Calamity Team／原权利人保留所有权利（ARR）；来源算法、纹理及派生部分不作 GPL-3.0-only 重新授权，散列见资源清单。
+
+多层字体描边方式参考 [lzxnoneterraria-1.21.1](https://gitea.lzxnone.cloud/lzxnone/lzxnoneterraria-1.21.1) 提交 `8e53cad5f6628d69e866567e98962002ff1316aa` 的 `client/item/ItemNameRenderer.java`；本项目复用已有 Font 标记入口进行独立适配，未复制该仓库的 Java 文件、字体或媒体资源。旧神方舟沿用本项目与鸿蒙方舟共用名称外观的约定，使用圣金样式；它不是灾厄 2.2.2 的同名物品。
+
 
 ### 鬼妖村正（Murasama）
 
